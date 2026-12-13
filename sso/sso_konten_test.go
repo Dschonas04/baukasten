@@ -27,7 +27,7 @@ func TestSSOPBKDF2(t *testing.T) {
 		}
 	}
 	h := PasswortHash("geheim123")
-	if !ssoPasswortPruefen(h, "geheim123") || ssoPasswortPruefen(h, "geheim124") {
+	if !PasswortPruefen(h, "geheim123") || PasswortPruefen(h, "geheim124") {
 		t.Fatal("Hash prüft falsch")
 	}
 }

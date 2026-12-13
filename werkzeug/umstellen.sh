@@ -28,6 +28,7 @@ var (
 	ssoGleicheHerkunft = sso.GleicheHerkunft
 	ssoPasswortHash    = sso.PasswortHash
 	ssoAdresse         = sso.Adresse
+	ssoPasswortPruefen = sso.PasswortPruefen
 )
 G
 perl -0pi -e '

@@ -66,7 +66,7 @@ func PasswortHash(passwort string) string {
 		base64.RawStdEncoding.EncodeToString(ssoPBKDF2([]byte(passwort), salz, ssoRunden)))
 }
 
-func ssoPasswortPruefen(hash, passwort string) bool {
+func PasswortPruefen(hash, passwort string) bool {
 	teile := strings.Split(hash, "$")
 	if len(teile) != 4 || teile[0] != "pbkdf2-sha256" {
 		return false
@@ -236,7 +236,7 @@ func (s *SSO) passwortAnmelden(w http.ResponseWriter, r *http.Request) {
 	if da {
 		hash = k.Hash
 	}
-	if !ssoPasswortPruefen(hash, passwort) || !da {
+	if !PasswortPruefen(hash, passwort) || !da {
 		s.fehlversuch(name, adresse)
 		log.Printf("sso: Passwort-Anmeldung als %q von %s abgelehnt", name, adresse)
 		abgelehnt(http.StatusUnauthorized, "Benutzername oder Passwort stimmt nicht.")
