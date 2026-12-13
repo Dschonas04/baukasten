@@ -28,3 +28,14 @@ func (s *SSO) TestKontenLeeren() {
 	defer s.mu.Unlock()
 	s.konten = nil
 }
+
+// TestPasswortSetzen gibt einem Konto ein neues Passwort, ohne zu speichern.
+func (s *SSO) TestPasswortSetzen(name, passwort string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i := range s.konten {
+		if s.konten[i].Name == name {
+			s.konten[i].Hash = PasswortHash(passwort)
+		}
+	}
+}
