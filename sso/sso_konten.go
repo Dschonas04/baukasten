@@ -111,13 +111,13 @@ func (s *SSO) kontoStandPasst(name, stand string) bool {
 
 // ---------- Bremse ----------
 
-// ssoAdresse ist die Adresse des Browsers für die Bremse. Die Apps stehen
+// Adresse ist die Adresse des Browsers für die Bremse. Die Apps stehen
 // hinter Caddy (und Costr zusätzlich hinter nginx im Container), direkt sieht
 // das Backend also nur 127.0.0.1 oder ein Docker-Netz. Dann zählt der
 // rechteste Eintrag in X-Forwarded-For, der kein solcher Zwischenhalt ist: Ihn
 // hat der erste eigene Proxy angehängt, einen vom Browser mitgeschickten
 // Eintrag weiter links kann der nicht vorschieben.
-func ssoAdresse(r *http.Request) string {
+func Adresse(r *http.Request) string {
 	h, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		h = r.RemoteAddr
@@ -220,7 +220,7 @@ func (s *SSO) passwortAnmelden(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/sso/seite", http.StatusFound)
 		return
 	}
-	adresse := ssoAdresse(r)
+	adresse := Adresse(r)
 	abgelehnt := func(code int, text string) {
 		i := s.anmeldeInhalt(ziel)
 		i.Code, i.Meldung, i.Name = code, text, name
