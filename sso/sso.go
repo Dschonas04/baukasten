@@ -211,8 +211,14 @@ func (s *SSO) Wege(m *http.ServeMux, einstellen func(http.HandlerFunc) http.Hand
 	if s == nil {
 		return
 	}
+	// Ohne Schutzfunktion bleiben Einstellungen und Test zu: offen wären sie
+	// für jeden, der die App erreicht.
 	if einstellen == nil {
-		einstellen = func(h http.HandlerFunc) http.HandlerFunc { return h }
+		einstellen = func(http.HandlerFunc) http.HandlerFunc {
+			return func(w http.ResponseWriter, _ *http.Request) {
+				http.Error(w, "Nicht freigegeben", http.StatusForbidden)
+			}
+		}
 	}
 	m.HandleFunc("GET /sso/seite", s.anmeldeSeite)
 	m.HandleFunc("GET /sso/anmelden", s.start)

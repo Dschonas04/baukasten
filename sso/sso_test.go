@@ -56,7 +56,7 @@ func TestSSOAblauf(t *testing.T) {
 	anbieter := ssoTestAnbieter(t, "jonas@example.org")
 	s := NeuesSSO("Test", filepath.Join(t.TempDir(), "sso.json"), "TEST_SSO_AUS")
 	m := http.NewServeMux()
-	s.Wege(m, nil)
+	s.Wege(m, ohneSchutz)
 	m.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("drin")) })
 	app := httptest.NewServer(s.Schutz(m))
 	defer app.Close()
@@ -135,7 +135,7 @@ func TestSSONichtFreigegeben(t *testing.T) {
 	s := NeuesSSO("Test", filepath.Join(t.TempDir(), "sso.json"), "TEST_SSO_AUS")
 	s.k = SSOKonfig{Aktiv: true, Aussteller: anbieter.URL, ClientID: "app", Geheimnis: "geheim", Erlaubt: "jonas@example.org"}
 	m := http.NewServeMux()
-	s.Wege(m, nil)
+	s.Wege(m, ohneSchutz)
 	m.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("drin")) })
 	app := httptest.NewServer(s.Schutz(m))
 	defer app.Close()
@@ -219,7 +219,7 @@ func TestSSOGeheimnisBleibtBeimAnbieter(t *testing.T) {
 	s := NeuesSSO("Test", filepath.Join(t.TempDir(), "sso.json"), "TEST_SSO_AUS")
 	s.k = SSOKonfig{Aussteller: a.URL, ClientID: "app", Geheimnis: "geheim"}
 	m := http.NewServeMux()
-	s.Wege(m, nil)
+	s.Wege(m, ohneSchutz)
 	put := func(k string) {
 		w := httptest.NewRecorder()
 		m.ServeHTTP(w, httptest.NewRequest(http.MethodPut, "/api/sso/einstellungen", strings.NewReader(k)))
@@ -241,7 +241,7 @@ func TestSSOAnmeldeseite(t *testing.T) {
 	s := NeuesSSO("Test<App>", filepath.Join(t.TempDir(), "sso.json"), "TEST_SSO_AUS")
 	s.k = SSOKonfig{Aktiv: true, Aussteller: "https://kc.example/realms/homelab", ClientID: "app"}
 	m := http.NewServeMux()
-	s.Wege(m, nil)
+	s.Wege(m, ohneSchutz)
 	m.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("drin")) })
 	h := s.Schutz(m)
 	w := httptest.NewRecorder()
@@ -260,5 +260,25 @@ func TestSSOAnmeldeseite(t *testing.T) {
 	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/sso/seite?ziel=https://boese.de", nil))
 	if strings.Contains(w.Body.String(), "boese") {
 		t.Fatal("fremdes Ziel übernommen")
+	}
+}
+
+// ohneSchutz lässt in den Tests jede Anfrage an die Einstellungen durch.
+func ohneSchutz(h http.HandlerFunc) http.HandlerFunc { return h }
+
+func TestEinstellungenOhneSchutzfunktionZu(t *testing.T) {
+	s := NeuesSSO("Test", filepath.Join(t.TempDir(), "sso.json"), "TEST_SSO_AUS")
+	m := http.NewServeMux()
+	s.Wege(m, nil)
+	for _, a := range []*http.Request{
+		httptest.NewRequest("GET", "/api/sso/einstellungen", nil),
+		httptest.NewRequest("PUT", "/api/sso/einstellungen", strings.NewReader(`{"aktiv":false}`)),
+		httptest.NewRequest("POST", "/api/sso/testen", strings.NewReader(`{"aussteller":"http://127.0.0.1:1"}`)),
+	} {
+		w := httptest.NewRecorder()
+		m.ServeHTTP(w, a)
+		if w.Code != http.StatusForbidden {
+			t.Errorf("%s %s: %d, erwartet 403", a.Method, a.URL.Path, w.Code)
+		}
 	}
 }

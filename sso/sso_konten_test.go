@@ -35,7 +35,7 @@ func TestSSOPBKDF2(t *testing.T) {
 func TestSSOKonten(t *testing.T) {
 	s := NeuesSSO("Test", filepath.Join(t.TempDir(), "sso.json"), "TEST_SSO_AUS")
 	m := http.NewServeMux()
-	s.Wege(m, nil)
+	s.Wege(m, ohneSchutz)
 	m.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("drin")) })
 	app := httptest.NewServer(s.Schutz(m))
 	defer app.Close()
