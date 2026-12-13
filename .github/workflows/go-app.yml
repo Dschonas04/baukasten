@@ -1,0 +1,66 @@
+# Gemeinsame Prüfung für die Go-Apps: gofmt, vet, Tests mit -race, Abbild, govulncheck.
+# Aufruf aus einer App:
+#   jobs:
+#     pruefen:
+#       uses: Dschonas04/baukasten/.github/workflows/go-app.yml@<commit>
+#       with:
+#         name: boardr
+name: Go-App prüfen
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: Name für das Prüf-Abbild
+        type: string
+        required: true
+      abbild:
+        description: Docker-Abbild bauen
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: gofmt
+        run: |
+          nicht_formatiert=$(gofmt -l .)
+          if [ -n "$nicht_formatiert" ]; then
+            echo "gofmt fehlt bei:"; echo "$nicht_formatiert"; exit 1
+          fi
+      - run: go vet ./...
+      - name: Tests
+        run: go test -race -count=1 ./...
+      - name: Abbild baut
+        if: inputs.abbild
+        env:
+          NAME: ${{ inputs.name }}
+        run: docker build -t "$NAME:pruefung" .
+
+  schwachstellen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: govulncheck
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          "$(go env GOPATH)/bin/govulncheck" ./...

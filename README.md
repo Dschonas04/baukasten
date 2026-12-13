@@ -19,6 +19,10 @@ s.Wege(mux, nurAdmins)
 http.ListenAndServe(":8390", s.Schutz(mux))
 ```
 
+## Gemeinsame Prüfung
+
+`.github/workflows/go-app.yml` ist der Prüf-Workflow der Apps (gofmt, vet, Tests mit `-race`, Docker-Abbild, govulncheck). Eine App ruft ihn mit `uses: Dschonas04/baukasten/.github/workflows/go-app.yml@<commit>` und `with: name: <app>` auf.
+
 ## Umstellen einer App
 
 `werkzeug/umstellen.sh` im Paketordner der App ersetzt die eingebetteten Dateien `sso*.go` und `sperre.go` durch `sso_baustein.go` mit Typ-Aliasen, danach `go get github.com/Dschonas04/baukasten@latest`.
