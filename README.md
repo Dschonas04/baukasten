@@ -1,6 +1,6 @@
 # Baukasten
 
-Gemeinsame Go-Bausteine für die eigenen Web-Apps (Boardr, Forgr, Meetr, Pagr, Ticketr, Trailr). Nur Standardbibliothek.
+Gemeinsame Bausteine für die eigenen Apps: Go für die Web-Apps (Boardr, Forgr, Meetr, Pagr, Ticketr, Trailr, nur Standardbibliothek), Android-Bau und Compose-Bausteine (Bondr).
 
 ## sso
 
@@ -26,6 +26,15 @@ http.ListenAndServe(":8390", s.Schutz(mux))
 ## Umstellen einer App
 
 `werkzeug/umstellen.sh` im Paketordner der App ersetzt die eingebetteten Dateien `sso*.go` und `sperre.go` durch `sso_baustein.go` mit Typ-Aliasen, danach `go get github.com/Dschonas04/baukasten@latest`.
+
+## Android
+
+- `android/abbild/Dockerfile`: Bau-Abbild mit JDK 21, Android SDK 36 und Build-Tools 34 bis 36 (`docker build -t android-bau:1 android/abbild`).
+- `android/oberflaeche/`: Compose-Bausteine im Nexora-Look: `NexoraThema` (nur der Akzent ist je App verschieden), `Zeile`, `Abschnitt`, `Linie`. `werkzeug/android-uebernehmen.sh <src/main/java> <paket>` kopiert sie in eine App und schreibt den Stand des Baukastens in den Dateikopf.
+
+## Repos zusammenlegen
+
+`werkzeug/repo-vereinen.sh <ziel> <quelle> [zweig]` holt die Geschichte eines Repos in ein anderes (Merge mit `-s ours`), nachdem der Code schon umgezogen ist. So ist Spotr in Bondr aufgegangen.
 
 ## Lizenz
 
