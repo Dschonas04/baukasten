@@ -1,6 +1,6 @@
 # Baukasten
 
-Gemeinsame Bausteine für die eigenen Apps: Go für die Web-Apps (Boardr, Forgr, Meetr, Pagr, Ticketr, Trailr, nur Standardbibliothek), Android-Bau und Compose-Bausteine (Bondr).
+Gemeinsame Bausteine für die eigenen Apps: Go für die Web-Apps (Blankr, Boardr, Captr, Costr, Foodr, Forgr, Loadr, Meetr, Pagr, Planr, Spreadr-Zentrale, Ticketr, Trailr, nur Standardbibliothek), Rust für Storr und Spreadr, Android-Bau und Compose-Bausteine (Bondr).
 
 ## sso
 
@@ -26,6 +26,10 @@ http.ListenAndServe(":8390", s.Schutz(mux))
 ## Umstellen einer App
 
 `werkzeug/umstellen.sh` im Paketordner der App ersetzt die eingebetteten Dateien `sso*.go` und `sperre.go` durch `sso_baustein.go` mit Typ-Aliasen, danach `go get github.com/Dschonas04/baukasten@latest`.
+
+## Rust
+
+`rust/` ist die Crate `baukasten` für Storr und Spreadr: Zufall, HMAC-SHA256, Vergleich in konstanter Zeit, atomares Schreiben, Versionsvergleich, Ordner je Betriebssystem und die Abfrage neuer Releases. Einbinden per `git`-Abhängigkeit mit Tag `rust-v*`, Einzelheiten in [rust/README.md](rust/README.md). Die Rust-Crate wurde mit KI geschrieben.
 
 ## Android
 

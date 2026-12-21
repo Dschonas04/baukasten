@@ -1,0 +1,26 @@
+# Dieser Inhalt wurde mit KI geschrieben.
+[package]
+name = "baukasten"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Gemeinsame Bausteine für die eigenen Rust-Apps (Storr, Spreadr). Mit KI geschrieben."
+repository = "https://github.com/Dschonas04/baukasten"
+publish = false
+
+[features]
+default = ["ordner"]
+# Daten- und Einstellungsordner je Betriebssystem (dirs)
+ordner = ["dep:dirs"]
+# Neueste Version eines GitHub-Repos abfragen (ureq mit TLS)
+github = ["dep:ureq", "dep:serde"]
+
+[dependencies]
+hmac = "0.13"
+sha2 = "0.11"
+hex = "0.4"
+subtle = "2"
+getrandom = "0.4"
+dirs = { version = "7", optional = true }
+ureq = { version = "2", default-features = false, features = ["tls", "json"], optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
