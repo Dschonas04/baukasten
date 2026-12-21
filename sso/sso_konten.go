@@ -20,6 +20,8 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -472,4 +474,30 @@ func (s *SSO) hatEinrichtcode(r *http.Request) bool {
 		c = k.Value
 	}
 	return c != "" && subtle.ConstantTimeCompare([]byte(c), []byte(s.einrichtcode)) == 1
+}
+
+// Konfig gibt die gespeicherte Einstellung zurück, das Geheimnis eingeschlossen.
+// Für Apps, die beim Anmelden eigene Konten anlegen (Freigabeliste, Aussteller).
+func (s *SSO) Konfig() SSOKonfig { return s.konfig() }
+
+// AdminAnlegen: ohne SSO und ohne Konto wäre die App offen. Beim ersten Start
+// deshalb ein Konto „admin“ mit Zufallspasswort anlegen. Das Passwort steht nur
+// in erstes-passwort.txt (0600) im Ordner, nicht im Protokoll. Ist die
+// Umgebungsvariable aus gleich „aus“, passiert nichts.
+func (s *SSO) AdminAnlegen(ordner, aus string) {
+	if s.Geschuetzt() || (aus != "" && os.Getenv(aus) == "aus") {
+		return
+	}
+	passwort := base64.RawURLEncoding.EncodeToString(ssoZufallsBytes(15))
+	s.mu.Lock()
+	s.konten = append(s.konten, Konto{Name: "admin", Hash: PasswortHash(passwort)})
+	err := s.sichern()
+	s.mu.Unlock()
+	if err != nil {
+		log.Printf("sso: erstes Konto nicht gespeichert: %v", err)
+		return
+	}
+	datei := filepath.Join(ordner, "erstes-passwort.txt")
+	_ = os.WriteFile(datei, []byte("Benutzer: admin\nPasswort: "+passwort+"\n"), 0o600)
+	log.Printf("sso: erstes Konto „admin“ angelegt, Passwort in %s (nach dem Anmelden ändern)", datei)
 }

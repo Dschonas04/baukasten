@@ -6,6 +6,7 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -153,4 +154,17 @@ func bufKopie(b *strings.Builder, res *http.Response) (int64, error) {
 			return n, nil
 		}
 	}
+}
+
+func TestAdminAnlegen(t *testing.T) {
+	d := t.TempDir()
+	s := NeuesSSO("Test", filepath.Join(d, "sso.json"), "TEST_SSO_AUS")
+	s.AdminAnlegen(d, "TEST_ERSTKONTO")
+	if _, ok := s.Konto("admin"); !ok || !s.Geschuetzt() {
+		t.Fatal("kein erstes Konto")
+	}
+	if fi, err := os.Stat(filepath.Join(d, "erstes-passwort.txt")); err != nil || fi.Mode().Perm() != 0o600 {
+		t.Fatalf("Passwortdatei: %v", err)
+	}
+	s.AdminAnlegen(d, "TEST_ERSTKONTO") // geschützt: kein zweites
 }
