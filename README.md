@@ -19,6 +19,10 @@ s.Wege(mux, nurAdmins)
 http.ListenAndServe(":8390", s.Schutz(mux))
 ```
 
+## web
+
+`github.com/Dschonas04/baukasten/web` ist der Rest, den jede Web-App neben der Anmeldung braucht: `FormToken` und `PruefeFormular` (Double-Submit-Keks plus Herkunftsprüfung), `Sicherheitskopf` mit `CSPStandard`, `NurAngemeldet` (vor der Einrichtung führt jeder Weg zu `/sso/konten`), `AlsJSON`, `Zurueck`, `InhaltZuerst`, `Umgebung` und `Gesund` für den Healthcheck. Boardr, Forgr, Meetr, Pagr, Ticketr und Trailr hatten das vorher als gleiche Kopie in `kit.go`.
+
 ## Gemeinsame Prüfung
 
 `.github/workflows/go-app.yml` ist der Prüf-Workflow der Apps (gofmt, vet, Tests mit `-race`, Docker-Abbild, govulncheck). Eine App ruft ihn mit `uses: Dschonas04/baukasten/.github/workflows/go-app.yml@<commit>` und `with: name: <app>` auf.
