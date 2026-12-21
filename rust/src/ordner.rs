@@ -10,19 +10,23 @@
 
 use std::path::PathBuf;
 
-/// Ordner für Daten der App (Downloads, Protokoll). Fällt auf den
-/// Temp-Ordner zurück, wenn das System keinen meldet.
+/// Ordner für Daten der App (Downloads, Protokoll).
 pub fn daten_ordner(app: &str) -> PathBuf {
-    dirs::data_local_dir()
-        .unwrap_or_else(std::env::temp_dir)
-        .join(app)
+    dirs::data_local_dir().map_or_else(|| ersatz(app), |d| d.join(app))
 }
 
 /// Ordner für Einstellungen der App.
 pub fn konfig_ordner(app: &str) -> PathBuf {
-    dirs::config_dir()
-        .unwrap_or_else(std::env::temp_dir)
-        .join(app)
+    dirs::config_dir().map_or_else(|| ersatz(app), |d| d.join(app))
+}
+
+/// Meldet das System keinen Ordner, dann `~/.<app>`. Der gemeinsame
+/// Temp-Ordner kommt nicht in Frage, dort könnte ein anderer Nutzer den
+/// Ordner vorher anlegen. Ohne Home-Verzeichnis bleibt `./.<app>`.
+fn ersatz(app: &str) -> PathBuf {
+    dirs::home_dir()
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join(format!(".{}", app.to_lowercase()))
 }
 
 #[cfg(test)]

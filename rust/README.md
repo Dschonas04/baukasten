@@ -16,9 +16,9 @@ Gemeinsame Bausteine für die eigenen Rust-Apps Storr und Spreadr. Die Funktione
 
 ```toml
 [dependencies]
-baukasten = { git = "https://github.com/Dschonas04/baukasten", tag = "rust-v0.1.0" }
+baukasten = { git = "https://github.com/Dschonas04/baukasten", tag = "rust-v0.1.1" }
 # mit Abfrage neuer Versionen:
-# baukasten = { git = "https://github.com/Dschonas04/baukasten", tag = "rust-v0.1.0", features = ["github"] }
+# baukasten = { git = "https://github.com/Dschonas04/baukasten", tag = "rust-v0.1.1", features = ["github"] }
 ```
 
 Cargo findet die Crate im Unterordner `rust/` über ihren Namen. Tags für die Rust-Crate beginnen mit `rust-v`, die Tags `v*` gehören zum Go-Modul.
