@@ -797,34 +797,33 @@ func JSON(w http.ResponseWriter, code int, v any) {
 
 // Die Anmeldeseite trägt die Farben der App: graue Fläche, eine Karte,
 // ein schwarzer Knopf. Hell oder dunkel nach Systemeinstellung.
-const ssoSeitenStil = `:root{--bg:#f5f5f4;--flaeche:#fff;--grund:#f5f5f4;--text:#171717;--muted:#626260;--border:#e3e3e0;--accent:#171717;--accent-text:#fff;
---fehler-bg:#fdecea;--fehler-text:#c0392b;--ok-bg:rgba(46,160,67,.12);--ok-text:#1a7f37;--radius:8px;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#101010;--flaeche:#191919;--grund:#101010;--text:#ededec;--muted:#a1a19f;--border:#2b2b2b;--accent-text:#111;
---accent:#ededec;--fehler-bg:rgba(207,34,46,.16);--fehler-text:#f28b82;--ok-bg:rgba(46,160,67,.16);--ok-text:#7ee2a0}}
+const ssoSeitenStil = `:root{--bg:#e9eef4;--flaeche:#fff;--text:#17222e;--muted:#566574;--border:#a9b8c6;--accent:#1d4f7c;--accent-text:#fff;--link:#1a6fbf;
+--fehler-bg:#fdeceb;--fehler-text:#b3261e;--ok-bg:#e6f3e9;--ok-text:#26743a;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#141d27;--flaeche:#1f2b38;--text:#e2e9f0;--muted:#9dacbb;--border:#566a7f;--accent:#2a6ca8;--link:#6db1ee;
+--fehler-bg:#46262a;--fehler-text:#ff9d95;--ok-bg:#22402c;--ok-text:#7cc98f}}
 *{box-sizing:border-box}html,body{height:100%}
-body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--text);background:var(--grund);
-display:flex;align-items:center;justify-content:center;padding:16px;-webkit-font-smoothing:antialiased}
-.karte{background:var(--flaeche);border:1px solid var(--border);border-radius:14px;padding:36px;width:370px;max-width:100%;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-h1{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;margin:0 0 4px}h1 img{width:36px;height:36px;border-radius:9px}
-.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
-.meldung{border-radius:var(--radius);padding:8px 11px;font-size:13px;margin:0 0 12px;background:var(--fehler-bg);color:var(--fehler-text)}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--text);background:var(--bg);
+display:flex;justify-content:center;align-items:flex-start;padding:max(16px,14vh) 16px 16px}
+.karte{background:var(--flaeche);border:1px solid var(--border);border-top:4px solid var(--accent);padding:22px 24px;width:360px;max-width:100%}
+h1{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;margin:0 0 4px}h1 img{width:24px;height:24px}
+.sub{color:var(--muted);margin:0 0 16px}
+.meldung{padding:7px 10px;margin:0 0 12px;background:var(--fehler-bg);color:var(--fehler-text)}
 .meldung.ok{background:var(--ok-bg);color:var(--ok-text)}
-.knopf{display:block;width:100%;padding:9px;margin-top:6px;font-size:14px;font-weight:500;text-align:center;text-decoration:none;
-color:var(--accent-text);background:var(--accent);border:1px solid var(--accent);border-radius:var(--radius)}
-.knopf:hover{filter:brightness(.92)}.knopf:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.fuss{text-align:center;font-size:12px;color:var(--muted);margin:16px 0 0;overflow-wrap:anywhere}
-label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
-input{display:block;width:100%;padding:8px 10px;margin:0 0 12px;font:inherit;color:var(--text);background:var(--flaeche);
-border:1px solid var(--border);border-radius:var(--radius)}input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
-button.knopf{cursor:pointer;font-family:inherit}
-.oder{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:16px 0 10px}
-.oder::before,.oder::after{content:"";flex:1;border-top:1px solid var(--border)}
+.knopf{display:block;width:100%;padding:6px 12px;margin-top:6px;font:inherit;text-align:center;text-decoration:none;
+color:var(--accent-text);background:var(--accent);border:1px solid var(--accent);border-radius:2px}
+.knopf:hover{filter:brightness(1.12)}.knopf:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.fuss{font-size:12px;color:var(--muted);margin:14px 0 0;overflow-wrap:anywhere}
+label{display:block;color:var(--muted);margin:0 0 3px}
+input{display:block;width:100%;padding:5px 8px;margin:0 0 12px;font:inherit;color:var(--text);background:var(--flaeche);
+border:1px solid var(--border);border-radius:2px}input:focus{outline:2px solid var(--link);outline-offset:-1px;border-color:var(--link)}
+button.knopf{cursor:pointer}
+.oder{color:var(--muted);margin:14px 0 4px}
 .knopf.zweit{background:transparent;color:var(--text);border-color:var(--border)}
-table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:13px}td{padding:6px 0;border-bottom:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;margin:0 0 16px}td{padding:6px 0;border-bottom:1px solid var(--border)}
 td:last-child{text-align:right}td form{margin:0}
-.klein{background:none;border:none;color:var(--fehler-text);cursor:pointer;font:inherit;font-size:12px;padding:0}
-h2{font-size:14px;margin:18px 0 8px}.breit{width:400px}
-a{color:var(--accent)}`
+.klein{background:none;border:none;color:var(--fehler-text);cursor:pointer;font:inherit;padding:0}
+h2{font-size:14px;margin:18px 0 8px}.breit{width:460px}
+a{color:var(--link)}`
 
 type ssoSeitenInhalt struct {
 	Code       int
@@ -898,7 +897,7 @@ func ssoAnbieterName(aussteller string) string {
 		return ""
 	}
 	if _, realm, ok := strings.Cut(u.Path, "/realms/"); ok && realm != "" {
-		return "über " + u.Hostname() + " · Bereich " + strings.Trim(realm, "/")
+		return "über " + u.Hostname() + ", Bereich " + strings.Trim(realm, "/")
 	}
 	return "über " + u.Hostname()
 }

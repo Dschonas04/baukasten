@@ -51,3 +51,27 @@ func TestStatischUndLogo(t *testing.T) {
 		}
 	}
 }
+
+func TestRahmenAusDemBaukasten(t *testing.T) {
+	app := fstest.MapFS{
+		"web/nav.html":          {Data: []byte(`{{define "start"}}/admin{{end}}{{define "nav"}}<a href="/x">X</a>{{end}}`)},
+		"web/seiten/start.html": {Data: []byte(`{{define "inhalt"}}Hallo{{end}}`)},
+		"web/statisch/stil.css": {Data: []byte(`a{}`)},
+	}
+	type nutzer struct{ Name, Nutzer string }
+	w := httptest.NewRecorder()
+	LadeVorlagen(app, nil).Ausgeben(w, "start", map[string]any{"App": "Probe", "Titel": "Start", "Nutzer": nutzer{"Ada L", "ada"}, "Hinweis": "", "Fehler": ""})
+	for _, soll := range []string{"<title>Start · Probe</title>", `class="marke" href="/admin"`, "Hallo", `href="/statisch/basis.css"`, `<a href="/x">X</a>`} {
+		if !strings.Contains(w.Body.String(), soll) {
+			t.Errorf("%q fehlt", soll)
+		}
+	}
+	h := Statisch(app)
+	for pfad, soll := range map[string]string{"basis.css": "--kopf", "darstellung.js": "data-grundton", "stil.css": "a{}"} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", "/statisch/"+pfad, nil))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), soll) {
+			t.Errorf("%s: %d", pfad, w.Code)
+		}
+	}
+}

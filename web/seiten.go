@@ -1,6 +1,7 @@
 package web
 
 import (
+	"embed"
 	"encoding/json"
 	"html/template"
 	"io/fs"
@@ -82,22 +83,34 @@ func Kuerzel(name string) string {
 	return strings.ToUpper(string(k))
 }
 
-// Vorlagen hält je Seite ein Template aus web/layout.html, web/nav.html und
-// der Seite selbst aus web/seiten.
+// basis ist das gemeinsame Aussehen: Rahmen, Stil und das Skript für Hell/Dunkel,
+// Akzent und Seitenleiste. Die Apps bringen nur noch mit, was sie davon unterscheidet.
+//
+//go:embed basis
+var basis embed.FS
+
+// Vorlagen hält je Seite ein Template aus dem Rahmen, web/nav.html und der Seite
+// selbst aus web/seiten.
 type Vorlagen map[string]*template.Template
 
 // LadeVorlagen liest alle Seiten aus dem eingebetteten Ordner. mehr ergänzt
-// oder ersetzt Funktionen und darf nil sein.
+// oder ersetzt Funktionen und darf nil sein. Der Rahmen kommt aus dem Baukasten,
+// außer die App hat ein eigenes web/layout.html. Führt die Startseite nicht auf
+// „/“, legt nav.html das mit {{define "start"}} fest.
 func LadeVorlagen(dateien fs.FS, mehr template.FuncMap) Vorlagen {
 	seiten, err := fs.Glob(dateien, "web/seiten/*.html")
 	if err != nil {
 		log.Fatal(err)
 	}
+	rahmen, ort := fs.FS(basis), "basis/layout.html"
+	if _, err := fs.Stat(dateien, "web/layout.html"); err == nil {
+		rahmen, ort = dateien, "web/layout.html"
+	}
 	v := Vorlagen{}
 	for _, s := range seiten {
 		name := strings.TrimSuffix(strings.TrimPrefix(s, "web/seiten/"), ".html")
-		v[name] = template.Must(template.New("layout.html").Funcs(Funktionen()).Funcs(mehr).
-			ParseFS(dateien, "web/layout.html", "web/nav.html", s))
+		t := template.Must(template.New("layout.html").Funcs(Funktionen()).Funcs(mehr).ParseFS(rahmen, ort))
+		v[name] = template.Must(t.ParseFS(dateien, "web/nav.html", s))
 	}
 	return v
 }
@@ -115,7 +128,8 @@ func (v Vorlagen) Ausgeben(w http.ResponseWriter, seite string, daten any) {
 	}
 }
 
-// Statisch liefert web/statisch unter /statisch/ aus. Der Browser fragt jedes
+// Statisch liefert web/statisch unter /statisch/ aus, dazu basis.css und
+// darstellung.js aus dem Baukasten. Der Browser fragt jedes
 // Mal nach, ob sich etwas geändert hat: nach einem Update passt alles zusammen.
 func Statisch(dateien fs.FS) http.Handler {
 	sub, err := fs.Sub(dateien, "web/statisch")
@@ -125,6 +139,10 @@ func Statisch(dateien fs.FS) http.Handler {
 	auslieferung := http.StripPrefix("/statisch/", http.FileServerFS(sub))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-cache")
+		if n := strings.TrimPrefix(r.URL.Path, "/statisch/"); n == "basis.css" || n == "darstellung.js" {
+			http.ServeFileFS(w, r, basis, "basis/"+n)
+			return
+		}
 		auslieferung.ServeHTTP(w, r)
 	})
 }
