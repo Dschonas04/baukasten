@@ -205,20 +205,36 @@ func (s *SSO) konfig() SSOKonfig {
 	return s.k
 }
 
+// nurEigeneKonten schützt Konten und Einstellung, wenn die App keine Regel
+// mitbringt: vor der Einrichtung mit dem Code aus dem Log, danach nur für eigene
+// Konten. Wer über den Anbieter angemeldet ist, benutzt die App, stellt aber nichts um.
+func (s *SSO) nurEigeneKonten(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.Geschuetzt() {
+			// Mit dem Notaus ist die ganze App offen, umstellen darf trotzdem niemand.
+			if !s.notaus && s.EinrichtungErlaubt(w, r) {
+				h(w, r)
+				return
+			}
+			http.Error(w, "Der Link mit dem Einrichtungscode steht im Log der App.", http.StatusForbidden)
+			return
+		}
+		if n, ok := s.Wer(r); ok && strings.HasPrefix(n.Kennung, "konto:") {
+			h(w, r)
+			return
+		}
+		http.Error(w, "Nur für eigene Konten der App.", http.StatusForbidden)
+	}
+}
+
 // Wege hängt die SSO-Adressen an. einstellen schützt das Ändern der
-// Einstellung zusätzlich (z. B. mit dem Kennwort der App); nil = nur SSO.
+// Einstellung zusätzlich (z. B. mit dem Kennwort der App); nil = nurEigeneKonten.
 func (s *SSO) Wege(m *http.ServeMux, einstellen func(http.HandlerFunc) http.HandlerFunc) {
 	if s == nil {
 		return
 	}
-	// Ohne Schutzfunktion bleiben Einstellungen und Test zu: offen wären sie
-	// für jeden, der die App erreicht.
 	if einstellen == nil {
-		einstellen = func(http.HandlerFunc) http.HandlerFunc {
-			return func(w http.ResponseWriter, _ *http.Request) {
-				http.Error(w, "Nicht freigegeben", http.StatusForbidden)
-			}
-		}
+		einstellen = s.nurEigeneKonten
 	}
 	m.HandleFunc("GET /sso/seite", s.anmeldeSeite)
 	m.HandleFunc("GET /sso/anmelden", s.start)
