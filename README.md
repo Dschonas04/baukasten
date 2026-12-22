@@ -27,10 +27,6 @@ http.ListenAndServe(":8390", s.Schutz(mux))
 
 `.github/workflows/go-app.yml` ist der Prüf-Workflow der Apps (gofmt, vet, Tests mit `-race`, Docker-Abbild, govulncheck). Eine App ruft ihn mit `uses: Dschonas04/baukasten/.github/workflows/go-app.yml@<commit>` und `with: name: <app>` auf.
 
-## Umstellen einer App
-
-`werkzeug/umstellen.sh` im Paketordner der App ersetzt die eingebetteten Dateien `sso*.go` und `sperre.go` durch `sso_baustein.go` mit Typ-Aliasen, danach `go get github.com/Dschonas04/baukasten@latest`.
-
 ## Rust
 
 `rust/` ist die Crate `baukasten` für Storr und Spreadr: Zufall, HMAC-SHA256, Vergleich in konstanter Zeit, atomares Schreiben, Versionsvergleich, Ordner je Betriebssystem und die Abfrage neuer Releases. Einbinden per `git`-Abhängigkeit mit Tag `rust-v*`, Einzelheiten in [rust/README.md](rust/README.md). Die Rust-Crate wurde mit KI geschrieben.
