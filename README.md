@@ -21,7 +21,7 @@ http.ListenAndServe(":8390", s.Schutz(mux))
 
 ## web
 
-`github.com/Dschonas04/baukasten/web` ist der Rest, den jede Web-App neben der Anmeldung braucht: `FormToken` und `PruefeFormular` (Double-Submit-Keks plus Herkunftsprüfung), `Sicherheitskopf` mit `CSPStandard`, `NurAngemeldet` (vor der Einrichtung führt jeder Weg zu `/sso/konten`), `AlsJSON`, `Zurueck`, `InhaltZuerst`, `Umgebung` und `Gesund` für den Healthcheck. Boardr, Forgr, Meetr, Pagr, Ticketr und Trailr hatten das vorher als gleiche Kopie in `kit.go`.
+`github.com/Dschonas04/baukasten/web` ist der Rest, den jede Web-App neben der Anmeldung braucht: `FormToken` und `PruefeFormular` (Double-Submit-Keks plus Herkunftsprüfung), `Sicherheitskopf` mit `CSPStandard`, `NurAngemeldet` (vor der Einrichtung führt jeder Weg zu `/sso/konten`), `AlsJSON`, `Zurueck`, `InhaltZuerst`, `Umgebung` und `Gesund` für den Healthcheck. Für die Seiten gibt es `LadeVorlagen` (web/layout.html, web/nav.html, web/seiten/*.html) mit den `Funktionen` für Datum, Zeitabstand, Mehrzahl und Kürzel, dazu `Statisch` und `Logo`. Boardr, Forgr, Meetr, Pagr, Ticketr und Trailr hatten das vorher als gleiche Kopie in `kit.go`.
 
 ## Gemeinsame Prüfung
 
