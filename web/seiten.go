@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// Funktionen für die Seitenvorlagen: Datum, Zeitabstand, Mehrzahl, Kürzel, JSON.
+// Funktionen für die Seitenvorlagen: Datum, Zeitabstand, Mehrzahl, Kürzel, Symbole, JSON.
 func Funktionen() template.FuncMap {
 	return template.FuncMap{
 		"datum": func(t any) string {
@@ -40,6 +40,7 @@ func Funktionen() template.FuncMap {
 		"gleich":   func(a, b any) bool { return a == b },
 		"mehrzahl": Mehrzahl,
 		"kuerzel":  Kuerzel,
+		"symbol":   Symbol,
 		"json": func(v any) template.JS {
 			b, _ := json.Marshal(v)
 			return template.JS(b)
@@ -81,6 +82,18 @@ func Kuerzel(name string) string {
 		}
 	}
 	return strings.ToUpper(string(k))
+}
+
+// symbole sind Linien-Symbole von Lucide (ISC, siehe symbole/LICENSE).
+//
+//go:embed symbole
+var symbole embed.FS
+
+// Symbol gibt ein Symbol aus web/symbole als SVG in der Schriftfarbe zurück:
+// {{symbol "download"}}. Ein falscher Name ist ein Fehler in der Vorlage.
+func Symbol(name string) (template.HTML, error) {
+	b, err := symbole.ReadFile("symbole/" + name + ".svg")
+	return template.HTML(strings.TrimSpace(string(b))), err
 }
 
 // basis ist das gemeinsame Aussehen: Rahmen, Stil und das Skript für Hell/Dunkel,

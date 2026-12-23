@@ -75,3 +75,13 @@ func TestRahmenAusDemBaukasten(t *testing.T) {
 		}
 	}
 }
+
+func TestSymbol(t *testing.T) {
+	s, err := Symbol("menu")
+	if err != nil || !strings.HasPrefix(string(s), "<svg") {
+		t.Fatalf("Symbol menu: %q, %v", s, err)
+	}
+	if _, err := Symbol("gibtesnicht"); err == nil {
+		t.Fatal("unbekanntes Symbol muss ein Fehler sein")
+	}
+}

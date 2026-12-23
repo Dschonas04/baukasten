@@ -15,19 +15,19 @@
 {{$wer := or .Nutzer.Name .Nutzer.Nutzer}}
 <div class="app">
   <header class="kopfzeile">
-    <button type="button" class="symbolknopf" id="menueknopf" aria-label="Menü">☰</button>
+    <button type="button" class="symbolknopf" id="menueknopf" aria-label="Menü">{{symbol "menu"}}</button>
     <a class="marke" href="{{template "start" .}}"><img src="/statisch/zeichen.svg" alt="" width="22" height="22">{{.App}}</a>
   </header>
   <aside class="seitenleiste" id="seitenleiste">
-    <button type="button" class="symbolknopf aufklappen" data-leiste-umschalten title="Seitenleiste zeigen (Strg+\)" aria-label="Seitenleiste zeigen">»</button>
+    <button type="button" class="symbolknopf aufklappen" data-leiste-umschalten title="Seitenleiste zeigen (Strg+\)" aria-label="Seitenleiste zeigen">{{symbol "panel-left-open"}}</button>
     <div class="leistenkopf">
       <a class="marke" href="{{template "start" .}}"><img src="/statisch/zeichen.svg" alt="" width="22" height="22">{{.App}}</a>
-      <button type="button" class="symbolknopf" id="leiste-zu" data-leiste-umschalten title="Seitenleiste einklappen (Strg+\)" aria-label="Seitenleiste einklappen">«</button>
+      <button type="button" class="symbolknopf" id="leiste-zu" data-leiste-umschalten title="Seitenleiste einklappen (Strg+\)" aria-label="Seitenleiste einklappen">{{symbol "panel-left-close"}}</button>
     </div>
     <nav class="leistenmenue" aria-label="Hauptmenü">{{template "nav" .}}</nav>
     <div class="leistenfuss">
       <button type="button" class="konto-knopf" id="kontoknopf" aria-haspopup="true" aria-expanded="false">
-        {{if $wer}}<span class="kuerzel" aria-hidden="true">{{kuerzel $wer}}</span><span class="konto-name">{{$wer}}</span>{{else}}<span class="konto-name">Darstellung</span>{{end}}<span class="konto-pfeil">▾</span>
+        {{if $wer}}<span class="kuerzel" aria-hidden="true">{{kuerzel $wer}}</span><span class="konto-name">{{$wer}}</span>{{else}}<span class="konto-name">Darstellung</span>{{end}}<span class="konto-pfeil">{{symbol "chevron-down"}}</span>
       </button>
       <div class="konto-menue" id="kontomenue" hidden>
         {{if $wer}}<div class="konto-menue-kopf"><strong>{{$wer}}</strong>{{if and .Nutzer.Name .Nutzer.Nutzer}}<span class="muted">{{.Nutzer.Nutzer}}</span>{{end}}</div>{{end}}
