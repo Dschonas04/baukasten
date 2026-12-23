@@ -1,22 +1,27 @@
-/* Gemeinsames Aussehen der eigenen Web-Apps, liegt nur hier im Baukasten.
-   Schwarz und Weiß: schwarze Leiste, weißer Inhalt, gerade Kanten, dichte Tabellen.
-   Farbe tragen nur Zustände (gut, Warnung, Fehler). Einen anderen Akzent und Hell/Dunkel
-   setzt darstellung.js als --akzent und data-grundton auf <html>. */
+/* Gemeinsames Aussehen der eigenen Web-Apps wie in Nexora, liegt nur hier im Baukasten:
+   warmes Hellgrau, helle Leiste, runde Ecken. Schwarz als Akzent, kein Blau; Farbe tragen
+   nur Zustände (gut, Warnung, Fehler). Einen anderen Akzent und den Grundton (grau, weiss,
+   dunkel) setzt darstellung.js als --akzent und data-grundton auf <html>. */
 :root {
-  --bg: #fff; --flaeche: #fff; --flaeche2: #f6f6f6; --hover: #eee;
-  --text: #0a0a0a; --muted: #5e5e5e; --rand: #dcdcdc; --rand2: #a6a6a6;
-  --akzent: #000; --akzent-text: #fff; --akzent-lesbar: #000;
-  --kopf: #000; --kopf-text: #fff; --kopf-leise: #c4c4c4;
-  --gut: #1f7036; --warn: #8a4b00; --schlecht: #b3261e; --info: #3d3d3d;
-  --radius: 2px; --radius2: 2px; --schatten: none;
-  --schrift: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  --bg: #f7f7f6; --flaeche: #fff; --flaeche2: #fafaf9; --hover: #e7e7e4;
+  --text: #37352f; --muted: #86847f; --rand: #e2e2df; --rand2: #d3d3cf;
+  --akzent: #191918; --akzent-text: #fff; --akzent-lesbar: #191918;
+  --kopf: #efefed; --kopf-text: #37352f; --kopf-leise: #86847f;
+  --gut: #1a7f37; --warn: #8a5a0b; --schlecht: #c0392b; --info: #5c5a54;
+  --radius: 8px; --radius2: 6px; --schatten: none;
+  --schrift: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   color-scheme: light;
 }
+:root[data-grundton="weiss"] {
+  --bg: #fff; --flaeche2: #fbfbfa; --kopf: #fbfbfa;
+  --muted: #9b9a97; --rand: #ededec; --rand2: #dcdcda; --hover: #efefee;
+}
 :root[data-grundton="dunkel"] {
-  --bg: #141414; --flaeche: #1a1a1a; --flaeche2: #212121; --hover: #2b2b2b;
-  --text: #f2f2f2; --muted: #a8a8a8; --rand: #363636; --rand2: #5c5c5c;
-  --akzent: #fff; --akzent-text: #000; --akzent-lesbar: #fff;
-  --gut: #7cc98f; --warn: #eeb25c; --schlecht: #ff9d95; --info: #cfcfcf;
+  --bg: #1f1f1e; --flaeche: #2a2a28; --flaeche2: #262624; --hover: #333330;
+  --text: #e6e5e2; --muted: #9a9892; --rand: #3a3a37; --rand2: #4a4a46;
+  --akzent: #e6e5e2; --akzent-text: #1f1f1e; --akzent-lesbar: #e6e5e2;
+  --kopf: #191918; --kopf-text: #e6e5e2; --kopf-leise: #9a9892;
+  --gut: #6fcf83; --warn: #e3c04a; --schlecht: #f28b82; --info: #b5b3ad;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -42,51 +47,52 @@ main :is(p, li, dd) > a:not(.knopf, .pille):hover { text-decoration-color: curre
 .seitenleiste {
   width: var(--leistenbreite, 230px); min-width: 200px; max-width: 420px; flex: none;
   display: flex; flex-direction: column; position: relative; overflow: hidden;
-  background: var(--kopf); color: var(--kopf-text);
+  background: var(--kopf); color: var(--kopf-text); border-right: 1px solid var(--rand);
 }
 .leiste-kante { position: absolute; top: 0; right: 0; bottom: 0; width: 4px; cursor: col-resize; z-index: 5; touch-action: none; }
-.leiste-kante:hover, .leiste-kante.zieht { background: #fff; opacity: .35; }
+.leiste-kante:hover, .leiste-kante.zieht { background: var(--akzent); opacity: .35; }
 .leistenkopf { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 8px; }
 .marke { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; color: inherit; min-width: 0; }
 .marke:hover { text-decoration: none; }
 .marke img { width: 22px; height: 22px; flex: none; }
 .symbolknopf {
-  border: none; background: transparent; color: inherit; width: 24px; height: 24px; min-height: 0; padding: 0;
+  border: none; background: transparent; color: var(--kopf-leise); width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 4px;
   display: inline-flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; font-weight: 400;
 }
-.symbolknopf:hover { background: rgb(255 255 255 / .14); }
-.leistenmenue { flex: 1; overflow-y: auto; padding: 6px 0 16px; display: flex; flex-direction: column; }
+.symbolknopf:hover { background: var(--hover); color: var(--text); }
+.leistenmenue { flex: 1; overflow-y: auto; padding: 4px 8px 16px; display: flex; flex-direction: column; gap: 1px; }
 .leistenmenue a {
-  display: block; flex: none; padding: 6px 14px; color: var(--kopf-leise); font-size: 14px;
+  display: block; flex: none; padding: 5px 10px; border-radius: var(--radius2); color: var(--kopf-text); font-size: 14px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.leistenmenue .symbol { margin-right: 9px; }
-.leistenmenue a:hover { background: rgb(255 255 255 / .1); color: #fff; text-decoration: none; }
-.leistenmenue a.aktiv { background: #fff; color: #000; font-weight: 600; }
-.leistentitel { font-size: 12px; color: var(--kopf-leise); opacity: .8; padding: 14px 14px 4px; }
-.leistenfuss { border-top: 1px solid rgb(255 255 255 / .18); position: relative; }
+.leistenmenue .symbol { margin-right: 9px; color: var(--kopf-leise); }
+.leistenmenue a.aktiv .symbol { color: inherit; }
+.leistenmenue a:hover { background: var(--hover); text-decoration: none; }
+.leistenmenue a.aktiv { background: var(--hover); font-weight: 500; }
+.leistentitel { font-size: 12px; color: var(--kopf-leise); padding: 10px 10px 4px; }
+.leistenfuss { border-top: 1px solid var(--rand); padding: 6px 8px; position: relative; }
 .konto-knopf {
-  width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 14px; min-height: 0;
-  border: none; border-radius: 0; background: transparent; color: inherit;
+  width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 8px; min-height: 0;
+  border: none; border-radius: var(--radius2); background: transparent; color: inherit;
   font-size: 13px; font-weight: 400; text-align: left; justify-content: flex-start;
 }
-.konto-knopf:hover { background: rgb(255 255 255 / .1); }
+.konto-knopf:hover { background: var(--hover); }
 .konto-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .konto-pfeil { display: inline-flex; }
 .konto-pfeil .symbol { width: 14px; height: 14px; }
 .kuerzel {
-  display: grid; place-items: center; width: 24px; height: 24px; flex: none;
-  background: rgb(255 255 255 / .2); color: #fff; font-size: 11px; font-weight: 600;
+  display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%;
+  background: var(--akzent); color: var(--akzent-text); font-size: 11px; font-weight: 600;
 }
 .konto-menue {
-  position: absolute; left: 6px; right: 6px; bottom: 100%; z-index: 40;
-  background: var(--flaeche); color: var(--text); border: 1px solid var(--rand2);
-  box-shadow: 0 4px 16px rgb(0 0 0 / .3); padding: 4px;
+  position: absolute; left: 8px; right: 8px; bottom: calc(100% - 2px); z-index: 40;
+  background: var(--flaeche); color: var(--text); border: 1px solid var(--rand); border-radius: 8px;
+  box-shadow: 0 6px 24px rgb(15 15 15 / .18); padding: 4px;
 }
 .konto-menue-kopf { padding: 8px 10px 10px; border-bottom: 1px solid var(--rand); margin-bottom: 4px; font-size: 13px; }
 .konto-menue-kopf strong { display: block; }
 .konto-menue-zeile {
-  display: block; width: 100%; padding: 7px 10px; min-height: 0; border: none; background: transparent;
+  display: block; width: 100%; padding: 7px 10px; min-height: 0; border: none; border-radius: 5px; background: transparent;
   color: var(--text); font-size: 13px; font-weight: 400; text-align: left;
 }
 .konto-menue-zeile:hover { background: var(--hover); text-decoration: none; }
@@ -94,7 +100,7 @@ main :is(p, li, dd) > a:not(.knopf, .pille):hover { text-decoration-color: curre
 .wahl { display: flex; gap: 4px; padding: 4px 10px 8px; flex-wrap: wrap; }
 .wahl button { min-height: 0; padding: 3px 8px; font-size: 12px; font-weight: 400; }
 .wahl button.aktiv { border-color: var(--akzent); color: var(--akzent-lesbar); }
-.wahl .farbe { width: 22px; height: 22px; padding: 0; border: 2px solid transparent; }
+.wahl .farbe { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
 .wahl .farbe.aktiv { border-color: var(--text); }
 
 /* Eingeklappt: ein schmaler Streifen bleibt, sonst gäbe es keinen sichtbaren Weg zurück */
@@ -130,7 +136,7 @@ h3 { font-size: 14px; font-weight: 600; margin: 16px 0 6px; }
 
 /* Kennzahlen */
 /* ein Streifen mit Trennlinien, keine einzelnen Kacheln */
-.zahlen { display: grid; gap: 1px; overflow: hidden; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin-bottom: 16px; border: 1px solid var(--rand); }
+.zahlen { display: grid; gap: 1px; overflow: hidden; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin-bottom: 16px; border: 1px solid var(--rand); border-radius: var(--radius); }
 .zahl {
   display: block; padding: 8px 12px; color: var(--text); background: var(--flaeche);
   outline: 1px solid var(--rand);
@@ -173,14 +179,14 @@ table {
   border: 1px solid var(--rand); border-radius: var(--radius); overflow: hidden; box-shadow: var(--schatten);
 }
 th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--rand); vertical-align: middle; }
-th { font-size: 13px; font-weight: 600; background: var(--hover); white-space: nowrap; }
+th { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--flaeche2); white-space: nowrap; }
 tr:last-child td { border-bottom: none; }
-tr.zeile:hover td { background: var(--flaeche2); }
+tr.zeile:hover td { background: var(--hover); }
 td a:hover { text-decoration: underline; }
 
 /* Marken und Meldungen */
 .pille {
-  display: inline-block; padding: 0 6px; border: 1px solid var(--rand); border-radius: 2px;
+  display: inline-block; padding: 0 8px; border: 1px solid var(--rand); border-radius: 99px;
   font-size: 12px; white-space: nowrap; color: var(--text);
 }
 a.pille:hover { text-decoration: none; background: var(--hover); }
@@ -191,7 +197,7 @@ a.pille:hover { text-decoration: none; background: var(--hover); }
 .hinweis, .fehler { padding: 10px 14px; border-radius: var(--radius2); margin-bottom: 16px; }
 .hinweis { color: var(--text); background: var(--flaeche2); border: 1px solid var(--rand); }
 .fehler { color: var(--schlecht); background: color-mix(in srgb, var(--schlecht) 12%, var(--flaeche)); border: 1px solid color-mix(in srgb, var(--schlecht) 30%, transparent); }
-.leer { padding: 20px 14px; color: var(--muted); border: 1px solid var(--rand); background: var(--flaeche2); }
+.leer { padding: 20px 14px; color: var(--muted); border: 1px solid var(--rand); border-radius: var(--radius); background: var(--flaeche2); }
 .leer a:not(.knopf) { text-decoration: underline; }
 .leer strong { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
 .leer .knopf { margin-top: 14px; }
@@ -213,7 +219,7 @@ dl.eigenschaften dd { margin: 0; overflow-wrap: anywhere; }
   .app { flex-direction: column; height: auto; min-height: 100vh; overflow: visible; }
   .kopfzeile {
     display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 30;
-    padding: 10px 16px; background: var(--kopf); color: var(--kopf-text);
+    padding: 10px 16px; background: var(--kopf); color: var(--kopf-text); border-bottom: 1px solid var(--rand);
   }
   .kopfzeile .marke { margin-right: auto; }
   .seitenleiste { display: none; position: fixed; inset: 0 auto 0 0; z-index: 45; width: min(300px, 85vw); max-width: none; box-shadow: 0 0 30px rgb(0 0 0 / .4); }
@@ -231,5 +237,5 @@ dl.eigenschaften dd { margin: 0; overflow-wrap: anywhere; }
   input[type=number], select, textarea { font-size: 16px; }
 }
 
-/* In der Leiste ist der Grund schwarz, der Umriss beim Tippen deshalb weiß. */
-.leistenmenue a:focus-visible, .leistenfuss > button:focus-visible, .leistenkopf :focus-visible, .kopfzeile :focus-visible { outline-color: #fff; outline-offset: -2px; }
+/* In der Leiste liegt der Umriss innen, sonst schneidet der Rand ihn ab. */
+.leistenmenue a:focus-visible, .leistenfuss > button:focus-visible, .leistenkopf :focus-visible, .kopfzeile :focus-visible { outline-offset: -2px; }
