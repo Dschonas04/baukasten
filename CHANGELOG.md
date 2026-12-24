@@ -1,0 +1,67 @@
+# Änderungen
+
+Versionen der Go-Bausteine. Die Rust-Crate hat eigene Tags (`rust-v*`).
+
+## 0.8.0 (2026-12-23)
+
+- web: Töne und helle Leiste wie in Nexora, Akzent schwarz; sso: Anmeldeseiten passend
+
+## 0.7.0 (2026-12-23)
+
+- web: Schwarz und Weiß als Vorgabe, Linien-Symbole ({{symbol}}); sso: Anmeldeseiten passend
+
+## 0.6.1 (2026-12-22)
+
+- sso: Einrichtung ohne eigene Regel der App wieder möglich
+
+## 0.6.0 (2026-12-22)
+
+- web: Trennlinien der Kennzahlen, Fokus sichtbar
+- web: gemeinsames Aussehen im Baukasten, neuer Stil; sso: Anmeldeseiten passend dazu
+- Umstell-Skript entfernt: alle Apps nutzen das Modul
+
+## 0.5.0 (2026-12-22)
+
+- web: Seitenvorlagen, statische Dateien und Logo aus kit.go der Apps
+
+## 0.4.0 (2026-12-21)
+
+- web: Formularschutz, Kopfzeilen und Zugangsschutz aus kit.go der Apps
+- Rust-Baukasten 0.1.1: Zwischendatei 0600 mit create_new, kein Temp-Ordner als Ersatz
+- Rust-Baukasten: Crate baukasten für Storr und Spreadr
+
+## 0.3.1 (2026-12-21)
+
+- SSO: Konfig und AdminAnlegen für Apps mit eigenen Konten
+
+## 0.3.0 (2026-12-21)
+
+- SSO: Anmeldung beginnt unter der eingestellten Adresse
+- SSO: eigene Keks-Namen je App
+- README: Android-Bausteine und Repos zusammenlegen
+- Werkzeug: repo-vereinen.sh übernimmt die Geschichte eines Repos
+- Android: Bau-Abbild, Compose-Bausteine (Thema, Zeile, Abschnitt, Linie) und Übernahme-Skript
+
+## 0.2.0 (2026-12-13)
+
+- Gemeinsamer Prüf-Workflow für die Go-Apps
+
+## 0.1.4 (2026-12-13)
+
+- sso: TestPasswortSetzen für App-Tests
+
+## 0.1.3 (2026-12-13)
+
+- sso: PasswortPruefen exportiert
+
+## 0.1.2 (2026-12-13)
+
+- sso: ohne Schutzfunktion bleiben Einstellungen und Test gesperrt
+
+## 0.1.1 (2026-12-13)
+
+- sso: Adresse exportiert (Besucheradresse hinter dem Proxy)
+
+## 0.1.0 (2026-12-13)
+
+- Baukasten: gemeinsamer SSO-Baustein für die Apps
