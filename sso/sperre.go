@@ -98,6 +98,8 @@ type ausstellerGeprueft struct{}
 type ssoEingabe struct {
 	SSOKonfig
 	GeheimnisBehalten bool `json:"geheimnisBehalten"`
+	// Die Masken der Apps kennen Verwalter nicht: fehlt das Feld, bleibt die Liste.
+	VerwalterFehlt bool `json:"-"`
 }
 
 // ssoEingabeLesen ist der einzige Leser der SSO-Einstellung, vor der Sperre
@@ -105,9 +107,17 @@ type ssoEingabe struct {
 func ssoEingabeLesen(r io.Reader) (ssoEingabe, error) {
 	var e ssoEingabe
 	d := json.NewDecoder(io.LimitReader(r, 1<<16))
-	if err := d.Decode(&e); err != nil {
+	var roh json.RawMessage
+	if err := d.Decode(&roh); err != nil {
 		return e, err
 	}
+	if err := json.Unmarshal(roh, &e); err != nil {
+		return e, err
+	}
+	var felder map[string]json.RawMessage
+	_ = json.Unmarshal(roh, &felder)
+	_, da := felder["verwalter"]
+	e.VerwalterFehlt = !da
 	var rest json.RawMessage
 	if err := d.Decode(&rest); !errors.Is(err, io.EOF) {
 		return e, errors.New("hinter dem JSON steht noch etwas")

@@ -52,6 +52,9 @@ type SSOKonfig struct {
 	// Kommagetrennte E-Mail-Adressen (nur bestätigte zählen), Nutzernamen
 	// oder Kennungen (sub). Leer: jeder, den der Anbieter anmeldet.
 	Erlaubt string `json:"erlaubt"`
+	// Kommagetrennte Nutzernamen, Kennungen (sub) oder bestätigte Adressen, die
+	// über SSO auch Anmeldung und Konten verwalten. Leer: nur eigene Konten.
+	Verwalter string `json:"verwalter,omitempty"`
 }
 
 // SSONutzer ist die angemeldete Person.
@@ -219,12 +222,34 @@ func (s *SSO) nurEigeneKonten(h http.HandlerFunc) http.HandlerFunc {
 			http.Error(w, "Der Link mit dem Einrichtungscode steht im Log der App.", http.StatusForbidden)
 			return
 		}
-		if n, ok := s.Wer(r); ok && strings.HasPrefix(n.Kennung, "konto:") {
+		if s.DarfVerwalten(r) {
 			h(w, r)
 			return
 		}
-		http.Error(w, "Nur für eigene Konten der App.", http.StatusForbidden)
+		http.Error(w, "Nur für eigene Konten der App und Verwalter.", http.StatusForbidden)
 	}
+}
+
+// DarfVerwalten: eigene Konten und die in Verwalter genannten SSO-Nutzer
+// dürfen Anmeldung und Konten ändern.
+func (s *SSO) DarfVerwalten(r *http.Request) bool {
+	n, ok := s.Wer(r)
+	if !ok {
+		return false
+	}
+	if strings.HasPrefix(n.Kennung, "konto:") {
+		return true
+	}
+	v := strings.TrimSpace(s.konfig().Verwalter)
+	if v == "" {
+		return false
+	}
+	// Wer liefert die Kennung mit Herkunft, die Liste nennt den reinen sub.
+	roh := n
+	if i := strings.LastIndex(n.Kennung, "|"); strings.HasPrefix(n.Kennung, "oidc:") && i >= 0 {
+		roh.Kennung = n.Kennung[i+1:]
+	}
+	return ssoErlaubt(v, roh)
 }
 
 // Wege hängt die SSO-Adressen an. einstellen schützt das Ändern der
@@ -742,6 +767,9 @@ func (s *SSO) EinstellungenSchreiben(w http.ResponseWriter, r *http.Request) {
 	neu.ClientID = strings.TrimSpace(neu.ClientID)
 	neu.Adresse = strings.TrimSuffix(strings.TrimSpace(neu.Adresse), "/")
 	alt := s.konfig()
+	if neu.VerwalterFehlt {
+		neu.Verwalter = alt.Verwalter
+	}
 	if neu.GeheimnisBehalten || neu.Geheimnis == "" {
 		// Das alte Geheimnis bleibt nur beim selben Anbieter und Client:
 		// sonst ließe es sich an einen fremden Token-Endpunkt umlenken.

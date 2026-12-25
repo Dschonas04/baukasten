@@ -319,3 +319,18 @@ func TestSSOStartWechseltZurAdresse(t *testing.T) {
 		t.Fatal("Keks unter falschem Host gesetzt")
 	}
 }
+
+func TestDarfVerwalten(t *testing.T) {
+	n := SSONutzer{Kennung: "abc", Nutzer: "jonas", Email: "j@example.org"}
+	if !ssoErlaubt("jonas", n) || ssoErlaubt("j@example.org", n) {
+		t.Fatal("Verwalter: Nutzername zählt, unbestätigte Adresse nicht")
+	}
+	e, err := ssoEingabeLesen(strings.NewReader(`{"aktiv":true}`))
+	if err != nil || !e.VerwalterFehlt {
+		t.Fatal("fehlendes Feld verwalter nicht erkannt")
+	}
+	e, err = ssoEingabeLesen(strings.NewReader(`{"verwalter":""}`))
+	if err != nil || e.VerwalterFehlt {
+		t.Fatal("leeres Feld verwalter muss die Liste leeren")
+	}
+}
