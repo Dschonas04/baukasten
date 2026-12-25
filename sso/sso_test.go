@@ -321,9 +321,16 @@ func TestSSOStartWechseltZurAdresse(t *testing.T) {
 }
 
 func TestDarfVerwalten(t *testing.T) {
-	n := SSONutzer{Kennung: "abc", Nutzer: "jonas", Email: "j@example.org"}
-	if !ssoErlaubt("jonas", n) || ssoErlaubt("j@example.org", n) {
-		t.Fatal("Verwalter: Nutzername zählt, unbestätigte Adresse nicht")
+	n := SSONutzer{Nutzer: "jonas", Email: "j@example.org"}
+	if !istVerwalter("abc", "abc", n) || istVerwalter("jonas", "abc", n) || istVerwalter("j@example.org", "abc", n) {
+		t.Fatal("Verwalter: nur sub genau, kein Nutzername, keine unbestätigte Adresse")
+	}
+	if istVerwalter("b", "a|b", n) || istVerwalter("ABC", "abc", n) {
+		t.Fatal("Verwalter: Teile oder andere Schreibung des sub zählen nicht")
+	}
+	n.EmailBestaetigt = true
+	if !istVerwalter("J@example.org", "x", n) {
+		t.Fatal("Verwalter: bestätigte Adresse zählt")
 	}
 	e, err := ssoEingabeLesen(strings.NewReader(`{"aktiv":true}`))
 	if err != nil || !e.VerwalterFehlt {

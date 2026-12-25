@@ -2,6 +2,10 @@
 
 Versionen der Go-Bausteine. Die Rust-Crate hat eigene Tags (`rust-v*`).
 
+## 0.9.1 (2026-12-25)
+
+- sso: Verwalter nur per sub (genau) oder bestätigter Adresse, Liste gilt nur für denselben Anbieter und Client
+
 ## 0.9.0 (2026-12-25)
 
 - sso: Verwalter-Liste (`verwalter` in sso.json): genannte SSO-Nutzer dürfen Anmeldung und Konten ändern, `DarfVerwalten` für eigene Regeln der Apps

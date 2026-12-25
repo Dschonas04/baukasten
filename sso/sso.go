@@ -52,8 +52,8 @@ type SSOKonfig struct {
 	// Kommagetrennte E-Mail-Adressen (nur bestätigte zählen), Nutzernamen
 	// oder Kennungen (sub). Leer: jeder, den der Anbieter anmeldet.
 	Erlaubt string `json:"erlaubt"`
-	// Kommagetrennte Nutzernamen, Kennungen (sub) oder bestätigte Adressen, die
-	// über SSO auch Anmeldung und Konten verwalten. Leer: nur eigene Konten.
+	// Kommagetrennte Kennungen (sub, genau) oder bestätigte Adressen, die über
+	// SSO auch Anmeldung und Konten verwalten. Leer: nur eigene Konten.
 	Verwalter string `json:"verwalter,omitempty"`
 }
 
@@ -240,16 +240,29 @@ func (s *SSO) DarfVerwalten(r *http.Request) bool {
 	if strings.HasPrefix(n.Kennung, "konto:") {
 		return true
 	}
-	v := strings.TrimSpace(s.konfig().Verwalter)
-	if v == "" {
+	k := s.konfig()
+	sub, eigen := strings.CutPrefix(n.Kennung, "oidc:"+k.Aussteller+"|")
+	if !eigen {
 		return false
 	}
-	// Wer liefert die Kennung mit Herkunft, die Liste nennt den reinen sub.
-	roh := n
-	if i := strings.LastIndex(n.Kennung, "|"); strings.HasPrefix(n.Kennung, "oidc:") && i >= 0 {
-		roh.Kennung = n.Kennung[i+1:]
+	return istVerwalter(k.Verwalter, sub, n)
+}
+
+// istVerwalter vergleicht nur, was sich nicht umbenennen lässt: den sub genau
+// oder eine vom Anbieter bestätigte Adresse. Nutzernamen zählen hier nicht.
+func istVerwalter(liste, sub string, n SSONutzer) bool {
+	for _, e := range strings.FieldsFunc(liste, func(r rune) bool { return r == ',' || r == ';' || r == ' ' || r == '\n' }) {
+		if strings.Contains(e, "@") {
+			if n.EmailBestaetigt && strings.EqualFold(e, n.Email) {
+				return true
+			}
+			continue
+		}
+		if sub != "" && subtle.ConstantTimeCompare([]byte(e), []byte(sub)) == 1 {
+			return true
+		}
 	}
-	return ssoErlaubt(v, roh)
+	return false
 }
 
 // Wege hängt die SSO-Adressen an. einstellen schützt das Ändern der
@@ -767,7 +780,8 @@ func (s *SSO) EinstellungenSchreiben(w http.ResponseWriter, r *http.Request) {
 	neu.ClientID = strings.TrimSpace(neu.ClientID)
 	neu.Adresse = strings.TrimSuffix(strings.TrimSpace(neu.Adresse), "/")
 	alt := s.konfig()
-	if neu.VerwalterFehlt {
+	// Die Liste gilt nur für denselben Anbieter und Client.
+	if neu.VerwalterFehlt && neu.Aussteller == alt.Aussteller && neu.ClientID == alt.ClientID {
 		neu.Verwalter = alt.Verwalter
 	}
 	if neu.GeheimnisBehalten || neu.Geheimnis == "" {
