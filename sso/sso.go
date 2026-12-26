@@ -871,9 +871,9 @@ func JSON(w http.ResponseWriter, code int, v any) {
 
 // Die Anmeldeseite trägt die Farben der App: graue Fläche, eine Karte,
 // ein schwarzer Knopf. Hell oder dunkel nach Systemeinstellung.
-const ssoSeitenStil = `:root{--bg:#efefed;--flaeche:#fff;--text:#37352f;--muted:#86847f;--border:#e2e2df;--accent:#191918;--accent-text:#fff;--link:#191918;
+const ssoSeitenStil = `:root{--bg:#f7f7f6;--flaeche:#fff;--text:#37352f;--muted:#6b6964;--border:#e2e2df;--accent:#191918;--accent-text:#fff;--link:#191918;
 --fehler-bg:#fdeceb;--fehler-text:#c0392b;--ok-bg:#e6f3e9;--ok-text:#26743a;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#191918;--flaeche:#2a2a28;--text:#e6e5e2;--muted:#9a9892;--border:#3a3a37;--accent:#e6e5e2;--accent-text:#1f1f1e;--link:#e6e5e2;
+@media (prefers-color-scheme:dark){:root{--bg:#1f1f1e;--flaeche:#2a2a28;--text:#e6e5e2;--muted:#a5a39d;--border:#3a3a37;--accent:#e6e5e2;--accent-text:#1f1f1e;--link:#e6e5e2;
 --fehler-bg:#46262a;--fehler-text:#ff9d95;--ok-bg:#22402c;--ok-text:#7cc98f}}
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg);
@@ -883,13 +883,13 @@ h1{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;margi
 .sub{color:var(--muted);margin:0 0 16px}
 .meldung{border-radius:6px;padding:7px 10px;margin:0 0 12px;background:var(--fehler-bg);color:var(--fehler-text)}
 .meldung.ok{background:var(--ok-bg);color:var(--ok-text)}
-.knopf{display:block;width:100%;padding:6px 12px;margin-top:6px;font:inherit;text-align:center;text-decoration:none;
+.knopf{display:block;width:100%;min-height:34px;padding:6px 14px;margin-top:8px;font:inherit;font-weight:500;text-align:center;text-decoration:none;
 color:var(--accent-text);background:var(--accent);border:1px solid var(--accent);border-radius:6px}
 .knopf:hover{opacity:.85}.knopf:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .fuss{font-size:12px;color:var(--muted);margin:14px 0 0;overflow-wrap:anywhere}
 label{display:block;color:var(--muted);margin:0 0 3px}
 input{display:block;width:100%;padding:5px 8px;margin:0 0 12px;font:inherit;color:var(--text);background:var(--flaeche);
-border:1px solid var(--border);border-radius:6px}input:focus{outline:2px solid var(--link);outline-offset:-1px;border-color:var(--link)}
+border:1px solid var(--border);border-radius:6px;min-height:34px;transition:border-color .12s,box-shadow .12s}input:focus{outline:none;border-color:var(--link);box-shadow:0 0 0 3px color-mix(in srgb,var(--link) 22%,transparent)}
 button.knopf{cursor:pointer}
 .oder{color:var(--muted);margin:14px 0 4px}
 .knopf.zweit{background:transparent;color:var(--text);border-color:var(--border)}

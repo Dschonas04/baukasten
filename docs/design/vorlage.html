@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baukasten: Designsystem</title>
+<style>/*BASIS*/</style>
+<style>
+.muster { display: grid; gap: var(--a3); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.farbe-feld { border: 1px solid var(--rand); border-radius: var(--radius); overflow: hidden; background: var(--flaeche); font-size: var(--t-s); }
+.farbe-feld div { height: 44px; }
+.farbe-feld span { display: block; padding: var(--a2) var(--a3); }
+.abstand { display: flex; align-items: center; gap: var(--a3); font-size: var(--t-s); color: var(--muted); margin: var(--a1) 0; }
+.abstand i { display: block; height: 10px; background: var(--akzent); border-radius: 2px; }
+.ton-wahl { display: flex; gap: var(--a2); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="seitenleiste">
+    <div class="leistenkopf"><span class="marke">Baukasten</span></div>
+    <nav class="leistenmenue">
+      <span class="leistentitel">Grundlagen</span>
+      <a href="#farben" class="aktiv">Farben</a><a href="#schrift">Schrift</a><a href="#abstaende">Abstände</a>
+      <span class="leistentitel">Bausteine</span>
+      <a href="#knoepfe">Knöpfe</a><a href="#felder">Felder</a><a href="#tabellen">Tabellen</a><a href="#meldungen">Meldungen</a><a href="#weiteres">Weiteres</a>
+    </nav>
+  </aside>
+  <div class="inhalt"><main>
+    <div class="leiste"><h1>Designsystem</h1>
+      <div class="ton-wahl reiter" style="margin:0;border:none">
+        <button data-ton="grau" class="aktiv">Grau</button><button data-ton="weiss">Weiß</button><button data-ton="dunkel">Dunkel</button>
+      </div>
+    </div>
+    <p class="muted">Gemeinsames Aussehen aller eigenen Web-Apps. Quelle: <code>web/basis/basis.css</code>. Ruhig, warmes Grau, Schwarz als Akzent, Farbe nur für Zustände.</p>
+
+    <h2 id="farben">Farben</h2>
+    <div class="muster">
+      <div class="farbe-feld"><div style="background:var(--bg)"></div><span>--bg</span></div>
+      <div class="farbe-feld"><div style="background:var(--flaeche)"></div><span>--flaeche</span></div>
+      <div class="farbe-feld"><div style="background:var(--kopf)"></div><span>--kopf</span></div>
+      <div class="farbe-feld"><div style="background:var(--hover)"></div><span>--hover</span></div>
+      <div class="farbe-feld"><div style="background:var(--auswahl)"></div><span>--auswahl</span></div>
+      <div class="farbe-feld"><div style="background:var(--rand2)"></div><span>--rand2</span></div>
+      <div class="farbe-feld"><div style="background:var(--text)"></div><span>--text</span></div>
+      <div class="farbe-feld"><div style="background:var(--muted)"></div><span>--muted</span></div>
+      <div class="farbe-feld"><div style="background:var(--akzent)"></div><span>--akzent</span></div>
+      <div class="farbe-feld"><div style="background:var(--gut)"></div><span>--gut</span></div>
+      <div class="farbe-feld"><div style="background:var(--warn)"></div><span>--warn</span></div>
+      <div class="farbe-feld"><div style="background:var(--schlecht)"></div><span>--schlecht</span></div>
+    </div>
+
+    <h2 id="schrift">Schrift</h2>
+    <div class="karte">
+      <div style="font-size:var(--t-2xl);font-weight:600">24 Groß (selten, z. B. Kennzahl)</div>
+      <div style="font-size:var(--t-xl);font-weight:600">20 Seitentitel h1</div>
+      <div style="font-size:var(--t-l);font-weight:600">16 Abschnitt h2</div>
+      <div style="font-size:var(--t-b)">14 Fließtext: Der schnelle braune Fuchs springt über den faulen Hund.</div>
+      <div style="font-size:var(--t-m)">13 Beschriftung, kleine Knöpfe</div>
+      <div style="font-size:var(--t-s)" class="muted">12 Hinweise, Tabellenkopf</div>
+      <div style="font-size:var(--t-xs)" class="muted">11 Kleinste Stufe, nur Marken</div>
+      <div style="margin-top:var(--a2)"><code>ui-monospace 13 für Code</code></div>
+    </div>
+
+    <h2 id="abstaende">Abstände (Raster 4 px)</h2>
+    <div class="karte">
+      <div class="abstand"><i style="width:4px"></i>--a1 4</div><div class="abstand"><i style="width:8px"></i>--a2 8</div>
+      <div class="abstand"><i style="width:12px"></i>--a3 12</div><div class="abstand"><i style="width:16px"></i>--a4 16</div>
+      <div class="abstand"><i style="width:20px"></i>--a5 20</div><div class="abstand"><i style="width:24px"></i>--a6 24</div>
+      <div class="abstand"><i style="width:32px"></i>--a8 32</div><div class="abstand"><i style="width:40px"></i>--a10 40</div>
+    </div>
+
+    <h2 id="knoepfe">Knöpfe</h2>
+    <div class="knopfgruppe">
+      <button class="primaer">Speichern</button><button>Abbrechen</button><button class="leise">Leise</button>
+      <button class="gefahr">Löschen</button><button class="gefahr voll">Endgültig löschen</button>
+      <button disabled>Gesperrt</button><button class="klein">Klein</button><button><span class="laden"></span> Lädt</button>
+    </div>
+
+    <h2 id="felder">Felder</h2>
+    <div class="karte" style="max-width:560px">
+      <label for="f1">Name</label><input id="f1" placeholder="z. B. Jonas">
+      <p class="feld-hilfe">Hilfetext unter dem Feld.</p>
+      <div class="feld-reihe">
+        <div><label for="f2">Auswahl</label><select id="f2"><option>Monatlich</option><option>Jährlich</option></select></div>
+        <div><label for="f3">Datum</label><input id="f3" type="date"></div>
+      </div>
+      <label for="f4">Fehlerhaft</label><input id="f4" aria-invalid="true" value="kein@gültig">
+      <label for="f5">Gesperrt</label><input id="f5" disabled value="nicht änderbar">
+      <label for="f6">Notiz</label><textarea id="f6" style="min-height:70px"></textarea>
+      <div style="display:flex;gap:var(--a5);margin-top:var(--a3);flex-wrap:wrap">
+        <label class="schalter"><input type="checkbox" role="switch" checked> Benachrichtigungen</label>
+        <label class="schalter"><input type="checkbox" role="switch"> Dunkel</label>
+        <label style="margin:0;color:var(--text)"><input type="checkbox" checked> Merken</label>
+      </div>
+    </div>
+
+    <h2 id="tabellen">Tabellen</h2>
+    <table>
+      <thead><tr><th>Name</th><th>Zustand</th><th class="zahl-spalte">Größe</th><th></th></tr></thead>
+      <tbody>
+        <tr class="zeile"><td>paperless</td><td><span class="pille gut">gesichert</span></td><td class="zahl-spalte">412 MB</td><td style="text-align:right"><button class="klein leise">Öffnen</button></td></tr>
+        <tr class="zeile"><td>nexora</td><td><span class="pille warn">veraltet</span></td><td class="zahl-spalte">88 MB</td><td style="text-align:right"><button class="klein leise">Öffnen</button></td></tr>
+        <tr class="zeile"><td>keycloak</td><td><span class="pille schlecht">Fehler</span></td><td class="zahl-spalte">31 MB</td><td style="text-align:right"><button class="klein leise">Öffnen</button></td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="meldungen">Meldungen und Kennzahlen</h2>
+    <div class="zahlen"><div class="zahl"><strong>12</strong><span>Datenbanken</span></div><div class="zahl"><strong>3,4 GB</strong><span>gesamt</span></div><div class="zahl schlecht"><strong>1</strong><span>Fehler</span></div><div class="zahl"><strong>Mo, Do</strong><span>Plan</span></div></div>
+    <div class="hinweis">Ein neutraler Hinweis.</div>
+    <div class="erfolg">Gespeichert.</div>
+    <div class="fehler">Die Datenbank antwortet nicht.</div>
+
+    <h2 id="weiteres">Reiter, Leer, Laden</h2>
+    <nav class="reiter"><a class="aktiv" href="#">Übersicht</a><a href="#">Verlauf</a><a href="#">Einstellungen</a></nav>
+    <div class="leer"><strong>Noch nichts da</strong>Lege den ersten Eintrag an.<br><a class="knopf primaer" href="#">Neuer Eintrag</a></div>
+    <div style="margin-top:var(--a4);display:grid;gap:var(--a2);max-width:320px"><span class="skelett"></span><span class="skelett" style="width:70%"></span></div>
+    <p style="margin-top:var(--a6)"><button onclick="document.getElementById('d').showModal()">Dialog öffnen</button></p>
+    <dialog class="dialog" id="d"><h2>Konto löschen?</h2><p class="muted">Das lässt sich nicht rückgängig machen.</p>
+      <div class="knopfgruppe"><button onclick="this.closest('dialog').close()">Abbrechen</button><button class="gefahr voll">Löschen</button></div></dialog>
+  </main></div>
+</div>
+<script>
+document.querySelectorAll("[data-ton]").forEach(function (b) {
+  b.onclick = function () {
+    document.documentElement.setAttribute("data-grundton", b.dataset.ton);
+    document.querySelectorAll("[data-ton]").forEach(function (x) { x.classList.toggle("aktiv", x === b); });
+  };
+});
+</script>
+</body>
+</html>

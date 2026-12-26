@@ -2,6 +2,11 @@
 
 Versionen der Go-Bausteine. Die Rust-Crate hat eigene Tags (`rust-v*`).
 
+## 0.13.0 (2026-12-26)
+
+- web: Designsystem mit Tokens für Abstände, Schrift, Höhen und Bewegung (docs/design), einheitliche Zustände für Knöpfe und Felder, neu: Reiter, Schalter, Ladeanzeige, Dialog, Erfolgsmeldung; Nebentext mit mehr Kontrast
+- sso: Anmeldeseiten in denselben Tönen wie die Apps
+
 ## 0.12.0 (2026-12-26)
 
 - sso: Kontenseite neu gegliedert: „Dein Konto“ (Passwort, zweiter Faktor), Tabelle aller Konten mit Status, „Neues Konto“; Passwortfelder nebeneinander, Hinweise unter den Feldern
