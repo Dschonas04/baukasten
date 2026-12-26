@@ -1,6 +1,6 @@
 # Baukasten
 
-Gemeinsame Bausteine für die eigenen Apps: Go für die Web-Apps (Blankr, Boardr, Captr, Costr, Foodr, Forgr, Loadr, Meetr, Pagr, Planr, Spreadr-Zentrale, Ticketr, Trailr, nur Standardbibliothek), Rust für Storr und Spreadr, Android-Bau und Compose-Bausteine (Bondr).
+Gemeinsame Bausteine für die eigenen Apps: Go für die Web-Apps (Blankr, Boardr, Captr, Costr, Foodr, Forgr, Loadr, Meetr, Pagr, Planr, Spreadr-Zentrale, Ticketr, Trailr; Standardbibliothek plus golang.org/x/crypto und rsc.io/qr), Rust für Storr und Spreadr, Android-Bau und Compose-Bausteine (Bondr).
 
 ## sso
 
