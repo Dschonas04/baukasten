@@ -142,7 +142,7 @@ func (s *SSO) codeAnmelden(w http.ResponseWriter, r *http.Request) {
 	gut := false
 	for i := range s.konten {
 		if s.konten[i].Name != z.Name || s.konten[i].TOTP == "" ||
-			subtle.ConstantTimeCompare([]byte(ssoStand(s.konten[i].Hash)), []byte(z.Stand)) != 1 {
+			subtle.ConstantTimeCompare([]byte(kontoStand(s.konten[i])), []byte(z.Stand)) != 1 {
 			continue
 		}
 		if t := totpPruefen(s.konten[i].TOTP, r.PostForm.Get("code"), s.konten[i].TOTPSchritt, time.Now()); t > 0 {
@@ -304,6 +304,9 @@ func (s *SSO) totpAendern(w http.ResponseWriter, r *http.Request) {
 		s.totpMu.Lock()
 		delete(s.totpNeu, name)
 		s.totpMu.Unlock()
+		if k, da := s.Konto(name); da {
+			s.LokalAnmelden(w, r, k) // nur dieser Browser bleibt angemeldet
+		}
 		log.Printf("sso: zweiter Faktor für %q eingeschaltet", name)
 		zurueck("Zweiter Faktor eingeschaltet.", true)
 	case "aus":
@@ -321,6 +324,9 @@ func (s *SSO) totpAendern(w http.ResponseWriter, r *http.Request) {
 		if err := s.totpSetzen(name, ""); err != nil {
 			zurueck("Nicht gespeichert: "+err.Error(), false)
 			return
+		}
+		if k, da := s.Konto(name); da {
+			s.LokalAnmelden(w, r, k)
 		}
 		log.Printf("sso: zweiter Faktor für %q ausgeschaltet", name)
 		zurueck("Zweiter Faktor ausgeschaltet.", true)

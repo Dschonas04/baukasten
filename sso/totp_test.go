@@ -78,6 +78,9 @@ func TestAnmeldungMitTOTP(t *testing.T) {
 	if k, _ := s.Konto("jonas"); k.TOTP != g {
 		t.Fatal("TOTP nicht eingeschaltet")
 	}
+	if res, _ := c.Get(app.URL + "/"); res.Request.URL.Path != "/" {
+		t.Fatal("der einrichtende Browser muss angemeldet bleiben")
+	}
 	// Neue Anmeldung: Passwort allein reicht nicht.
 	jar2, _ := cookiejar.New(nil)
 	c2 := &http.Client{Jar: jar2}

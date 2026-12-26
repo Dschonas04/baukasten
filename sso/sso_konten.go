@@ -147,6 +147,16 @@ func ssoStand(hash string) string {
 	return base64.RawURLEncoding.EncodeToString(h[:12])
 }
 
+// kontoStand: Passwort und zweiter Faktor. Wer TOTP ein- oder ausschaltet,
+// beendet damit auch alle anderen Sitzungen des Kontos.
+// Ohne TOTP wie bisher: bestehende Sitzungen überleben das Update.
+func kontoStand(k Konto) string {
+	if k.TOTP == "" {
+		return ssoStand(k.Hash)
+	}
+	return ssoStand(k.Hash + "|" + k.TOTP)
+}
+
 func (s *SSO) Konto(name string) (Konto, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -163,7 +173,7 @@ func (s *SSO) kontoStandPasst(name, stand string) bool {
 		return false
 	}
 	k, ok := s.Konto(name)
-	return ok && subtle.ConstantTimeCompare([]byte(ssoStand(k.Hash)), []byte(stand)) == 1
+	return ok && subtle.ConstantTimeCompare([]byte(kontoStand(k)), []byte(stand)) == 1
 }
 
 // ---------- Bremse ----------
@@ -333,7 +343,7 @@ func (s *SSO) passwortAnmelden(w http.ResponseWriter, r *http.Request) {
 	}
 	if k.TOTP != "" {
 		// Der Code zählt zur Bremse: erst nach ihm ist die Anmeldung gelungen.
-		s.Setzen(w, r, totpZwischenKeks, totpZwischen{Name: name, Stand: ssoStand(k.Hash), Ziel: ziel,
+		s.Setzen(w, r, totpZwischenKeks, totpZwischen{Name: name, Stand: kontoStand(k), Ziel: ziel,
 			Bis: time.Now().Add(totpZwischenZeit).Unix()}, totpZwischenZeit)
 		s.codeSeite(w, http.StatusOK, "")
 		return
@@ -348,7 +358,7 @@ func (s *SSO) passwortAnmelden(w http.ResponseWriter, r *http.Request) {
 func (s *SSO) LokalAnmelden(w http.ResponseWriter, r *http.Request, k Konto) {
 	s.Setzen(w, r, Keks, Sitzung{
 		SSONutzer: SSONutzer{Kennung: "konto:" + k.Name, Name: k.Name, Nutzer: k.Name},
-		Lokal:     true, Stand: ssoStand(k.Hash), Bis: time.Now().Add(ssoDauer).Unix(),
+		Lokal:     true, Stand: kontoStand(k), Bis: time.Now().Add(ssoDauer).Unix(),
 	}, ssoDauer)
 }
 
