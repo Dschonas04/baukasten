@@ -343,6 +343,7 @@ func (s *SSO) totpSetzen(name, geheimnis string, schritt ...int64) error {
 		if s.konten[i].Name == name {
 			s.konten[i].TOTP = geheimnis
 			s.konten[i].TOTPSchritt = 0
+			s.konten[i].Generation++
 			if len(schritt) > 0 {
 				s.konten[i].TOTPSchritt = schritt[0]
 			}

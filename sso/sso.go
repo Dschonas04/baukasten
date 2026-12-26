@@ -84,6 +84,8 @@ type Konto struct {
 	TOTP string `json:"totp,omitempty"`
 	// TOTPSchritt: zuletzt angenommener Zeitschritt, gegen Wiederholung.
 	TOTPSchritt int64 `json:"totpSchritt,omitempty"`
+	// Generation zählt Änderungen am zweiten Faktor: alte Sitzungen bleiben ungültig.
+	Generation int64 `json:"generation,omitempty"`
 }
 
 // SSO hält Einstellung und Sitzungsschlüssel einer App.

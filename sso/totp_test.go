@@ -138,3 +138,21 @@ func TestTOTPBremseNachPasswort(t *testing.T) {
 		t.Fatal("nach ganzer Anmeldung wieder frei")
 	}
 }
+
+func TestTOTPAlteSitzungBleibtUngueltig(t *testing.T) {
+	s := NeuesSSO("Test", filepath.Join(t.TempDir(), "sso.json"), "TEST_SSO_AUS")
+	s.konten = []Konto{{Name: "jonas", Hash: PasswortHash("geheim123")}}
+	k, _ := s.Konto("jonas")
+	vorher := kontoStand(k)
+	if !s.kontoStandPasst("jonas", vorher) {
+		t.Fatal("Prüfung greift nicht: aktuelle Sitzung muss gelten")
+	}
+	for _, g := range []string{totpNeuesGeheimnis(), ""} { // an, dann aus
+		if err := s.totpSetzen("jonas", g); err != nil {
+			t.Fatal(err)
+		}
+		if s.kontoStandPasst("jonas", vorher) {
+			t.Fatalf("alte Sitzung gilt wieder (TOTP %q)", g)
+		}
+	}
+}

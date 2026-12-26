@@ -151,10 +151,10 @@ func ssoStand(hash string) string {
 // beendet damit auch alle anderen Sitzungen des Kontos.
 // Ohne TOTP wie bisher: bestehende Sitzungen überleben das Update.
 func kontoStand(k Konto) string {
-	if k.TOTP == "" {
+	if k.TOTP == "" && k.Generation == 0 {
 		return ssoStand(k.Hash)
 	}
-	return ssoStand(k.Hash + "|" + k.TOTP)
+	return ssoStand(k.Hash + "|" + k.TOTP + "|" + strconv.FormatInt(k.Generation, 10))
 }
 
 func (s *SSO) Konto(name string) (Konto, bool) {
@@ -497,7 +497,7 @@ func (s *SSO) kontoSpeichern(w http.ResponseWriter, r *http.Request) {
 	ersetzt := false
 	for i := range s.konten {
 		if s.konten[i].Name == name {
-			neu.TOTP, neu.TOTPSchritt = s.konten[i].TOTP, s.konten[i].TOTPSchritt
+			neu.TOTP, neu.TOTPSchritt, neu.Generation = s.konten[i].TOTP, s.konten[i].TOTPSchritt, s.konten[i].Generation
 			s.konten[i] = neu
 			ersetzt = true
 		}
