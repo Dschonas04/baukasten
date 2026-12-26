@@ -2,10 +2,15 @@
 
 Versionen der Go-Bausteine. Die Rust-Crate hat eigene Tags (`rust-v*`).
 
+## 0.10.1 (2026-12-26)
+
+- sso: Nachbesserungen aus der Sicherheitsprüfung, siehe 0.10.0
+
 ## 0.10.0 (2026-12-26)
 
 - sso: Passwörter eigener Konten mit Argon2id (OWASP: 19 MiB, t=2, p=1); alte PBKDF2-Hashes gelten weiter und werden beim Anmelden ersetzt
 - sso: optionaler zweiter Faktor TOTP (RFC 6238) für eigene Konten: Einrichten mit QR-Code auf /sso/konten, Code-Seite nach dem Passwort, kein Code zweimal, Bremse wie beim Passwort, „TOTP entfernen“ für fremde Konten
+- Bremse zählt den Versuch vor der Prüfung (keine gleichzeitigen Versuche an der Grenze vorbei), eigener zweiter Faktor nur mit Code abschaltbar, gleiche Prüfdauer solange alte Hashes da sind
 - Abhängigkeiten: golang.org/x/crypto (Argon2), rsc.io/qr (QR-Code als SVG)
 
 ## 0.9.1 (2026-12-25)

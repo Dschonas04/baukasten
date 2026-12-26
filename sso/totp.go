@@ -131,7 +131,8 @@ func (s *SSO) codeAnmelden(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	adresse := Adresse(r)
-	if s.gebremst(z.Name, adresse) {
+	erlaubt, gelungen := s.versuch(z.Name, adresse)
+	if !erlaubt {
 		log.Printf("sso: Code für %q von %s gebremst", z.Name, adresse)
 		s.codeSeite(w, http.StatusTooManyRequests, "Zu viele Fehlversuche. Bitte in einer Viertelstunde noch einmal.")
 		return
@@ -155,7 +156,6 @@ func (s *SSO) codeAnmelden(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Unlock()
 	if !gut {
-		s.fehlversuch(z.Name, adresse)
 		log.Printf("sso: falscher Code für %q von %s", z.Name, adresse)
 		s.codeSeite(w, http.StatusUnauthorized, "Der Code stimmt nicht.")
 		return
@@ -165,7 +165,7 @@ func (s *SSO) codeAnmelden(w http.ResponseWriter, r *http.Request) {
 		s.codeSeite(w, http.StatusInternalServerError, "Nicht gespeichert: "+err.Error())
 		return
 	}
-	s.erfolg(z.Name, adresse)
+	gelungen()
 	ssoLoeschen(w, r, s.keksName(totpZwischenKeks))
 	s.LokalAnmelden(w, r, k)
 	ziel := z.Ziel
@@ -247,6 +247,10 @@ func (s *SSO) totpAendern(w http.ResponseWriter, r *http.Request) {
 			zurueck("Bitte erst anmelden.", false)
 			return
 		}
+		if ich.Kennung == "konto:"+name {
+			zurueck("Den eigenen zweiten Faktor nur mit Code ausschalten.", false)
+			return
+		}
 		if err := s.totpSetzen(name, ""); err != nil {
 			zurueck("Nicht gespeichert: "+err.Error(), false)
 			return
@@ -261,6 +265,10 @@ func (s *SSO) totpAendern(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	adresse := Adresse(r)
+	if k, _ := s.Konto(name); k.TOTP != "" && tun != "aus" {
+		zurueck("Der zweite Faktor ist schon eingeschaltet.", false)
+		return
+	}
 	switch tun {
 	case "neu":
 		s.totpMu.Lock()
@@ -278,16 +286,17 @@ func (s *SSO) totpAendern(w http.ResponseWriter, r *http.Request) {
 			zurueck("Die Einrichtung ist abgelaufen. Bitte neu beginnen.", false)
 			return
 		}
-		if s.gebremst(name, adresse) {
+		erlaubt, gelungen := s.versuch(name, adresse)
+		if !erlaubt {
 			zurueck("Zu viele Fehlversuche. Bitte in einer Viertelstunde noch einmal.", false)
 			return
 		}
 		t := totpPruefen(e.geheimnis, r.PostForm.Get("code"), 0, time.Now())
 		if t == 0 {
-			s.fehlversuch(name, adresse)
 			zurueck("Der Code stimmt nicht. Uhrzeit am Handy prüfen und noch einmal.", false)
 			return
 		}
+		gelungen()
 		if err := s.totpSetzen(name, e.geheimnis, t); err != nil {
 			zurueck("Nicht gespeichert: "+err.Error(), false)
 			return
@@ -299,15 +308,16 @@ func (s *SSO) totpAendern(w http.ResponseWriter, r *http.Request) {
 		zurueck("Zweiter Faktor eingeschaltet.", true)
 	case "aus":
 		k, _ := s.Konto(name)
-		if s.gebremst(name, adresse) {
+		erlaubt, gelungen := s.versuch(name, adresse)
+		if !erlaubt {
 			zurueck("Zu viele Fehlversuche. Bitte in einer Viertelstunde noch einmal.", false)
 			return
 		}
 		if k.TOTP == "" || totpPruefen(k.TOTP, r.PostForm.Get("code"), k.TOTPSchritt, time.Now()) == 0 {
-			s.fehlversuch(name, adresse)
 			zurueck("Der Code stimmt nicht.", false)
 			return
 		}
+		gelungen()
 		if err := s.totpSetzen(name, ""); err != nil {
 			zurueck("Nicht gespeichert: "+err.Error(), false)
 			return

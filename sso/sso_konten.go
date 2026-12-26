@@ -43,6 +43,24 @@ var ssoNamensMuster = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,39}$`)
 // dann genauso lang, und an der Zeit lässt sich nicht ablesen, welche Namen es gibt.
 var ssoAttrappe = PasswortHash("attrappe-ohne-konto")
 
+// ssoAttrappeAlt hat die Kosten eines alten PBKDF2-Hashes.
+var ssoAttrappeAlt = func() string {
+	salz := ssoZufallsBytes(16)
+	return fmt.Sprintf("pbkdf2-sha256$%d$%s$%s", ssoRunden, base64.RawStdEncoding.EncodeToString(salz),
+		base64.RawStdEncoding.EncodeToString(ssoPBKDF2([]byte("attrappe-ohne-konto"), salz, ssoRunden)))
+}()
+
+func (s *SSO) hatAlteHashes() bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	for _, k := range s.konten {
+		if PasswortVeraltet(k.Hash) {
+			return true
+		}
+	}
+	return false
+}
+
 // ---------- Passwort ----------
 
 func ssoPBKDF2(passwort, salz []byte, runden int) []byte {
@@ -185,12 +203,6 @@ func ssoZwischenhalt(adresse string) bool {
 	return ip.IsLoopback() || docker.Contains(ip)
 }
 
-func (s *SSO) gebremst(name, adresse string) bool {
-	s.fehlMu.Lock()
-	defer s.fehlMu.Unlock()
-	return s.zaehlen("n|"+name) >= ssoFehlJeName || s.zaehlen("a|"+name+"|"+adresse) >= ssoFehlJeAdresse
-}
-
 // zaehlen räumt alte Einträge weg und zählt die übrigen. Aufruf unter fehlMu.
 func (s *SSO) zaehlen(schluessel string) int {
 	grenze := time.Now().Add(-ssoFehlFenster)
@@ -209,21 +221,33 @@ func (s *SSO) zaehlen(schluessel string) int {
 	return len(frisch)
 }
 
-func (s *SSO) fehlversuch(name, adresse string) {
+// versuch prüft die Bremse und zählt den Versuch in einem Zug: Gleichzeitige
+// Anfragen kommen so nicht gemeinsam unter der Grenze durch. Gelingt der
+// Versuch, nimmt gelungen ihn wieder heraus.
+func (s *SSO) versuch(name, adresse string) (erlaubt bool, gelungen func()) {
 	s.fehlMu.Lock()
 	defer s.fehlMu.Unlock()
+	if s.zaehlen("n|"+name) >= ssoFehlJeName || s.zaehlen("a|"+name+"|"+adresse) >= ssoFehlJeAdresse {
+		return false, func() {}
+	}
 	if s.fehl == nil {
 		s.fehl = map[string][]time.Time{}
 	}
 	jetzt := time.Now()
 	s.fehl["n|"+name] = append(s.fehl["n|"+name], jetzt)
 	s.fehl["a|"+name+"|"+adresse] = append(s.fehl["a|"+name+"|"+adresse], jetzt)
-}
-
-func (s *SSO) erfolg(name, adresse string) {
-	s.fehlMu.Lock()
-	defer s.fehlMu.Unlock()
-	delete(s.fehl, "a|"+name+"|"+adresse)
+	return true, func() {
+		s.fehlMu.Lock()
+		defer s.fehlMu.Unlock()
+		delete(s.fehl, "a|"+name+"|"+adresse)
+		liste := s.fehl["n|"+name]
+		for i := len(liste) - 1; i >= 0; i-- {
+			if liste[i].Equal(jetzt) {
+				s.fehl["n|"+name] = append(liste[:i:i], liste[i+1:]...)
+				break
+			}
+		}
+	}
 }
 
 // gleicheHerkunft: Formulare dieser Seiten nimmt die App nur von sich selbst an.
@@ -265,7 +289,8 @@ func (s *SSO) passwortAnmelden(w http.ResponseWriter, r *http.Request) {
 		i.Code, i.Meldung, i.Name = code, text, name
 		s.seite(w, i)
 	}
-	if s.gebremst(name, adresse) {
+	erlaubt, gelungen := s.versuch(name, adresse)
+	if !erlaubt {
 		log.Printf("sso: Anmeldung als %q von %s gebremst", name, adresse)
 		abgelehnt(http.StatusTooManyRequests, "Zu viele Fehlversuche. Bitte in einer Viertelstunde noch einmal.")
 		return
@@ -275,12 +300,22 @@ func (s *SSO) passwortAnmelden(w http.ResponseWriter, r *http.Request) {
 	if da {
 		hash = k.Hash
 	}
-	if !PasswortPruefen(hash, passwort) || !da {
-		s.fehlversuch(name, adresse)
+	stimmt := PasswortPruefen(hash, passwort)
+	// Solange es alte PBKDF2-Hashes gibt, rechnet jede Prüfung beide Verfahren:
+	// An der Dauer lässt sich dann nicht ablesen, ob und wie ein Name existiert.
+	if s.hatAlteHashes() {
+		if PasswortVeraltet(hash) {
+			PasswortPruefen(ssoAttrappe, passwort)
+		} else {
+			PasswortPruefen(ssoAttrappeAlt, passwort)
+		}
+	}
+	if !stimmt || !da {
 		log.Printf("sso: Passwort-Anmeldung als %q von %s abgelehnt", name, adresse)
 		abgelehnt(http.StatusUnauthorized, "Benutzername oder Passwort stimmt nicht.")
 		return
 	}
+	gelungen()
 	if PasswortVeraltet(k.Hash) {
 		neu := PasswortHash(passwort)
 		s.mu.Lock()
@@ -303,7 +338,6 @@ func (s *SSO) passwortAnmelden(w http.ResponseWriter, r *http.Request) {
 		s.codeSeite(w, http.StatusOK, "")
 		return
 	}
-	s.erfolg(name, adresse)
 	s.LokalAnmelden(w, r, k)
 	if ziel == "" {
 		ziel = s.Startseite
