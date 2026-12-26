@@ -75,10 +75,15 @@ type ssoDatei struct {
 	Konten     []Konto `json:"konten,omitempty"`
 }
 
-// Konto ist ein eigenes Konto mit Passwort. Hash: PBKDF2-HMAC-SHA256.
+// Konto ist ein eigenes Konto mit Passwort. Hash: Argon2id (ältere Konten
+// PBKDF2-HMAC-SHA256, beim nächsten Anmelden umgestellt).
 type Konto struct {
 	Name string `json:"name"`
 	Hash string `json:"hash"`
+	// TOTP: Geheimnis (Base32) für den zweiten Faktor, leer = aus.
+	TOTP string `json:"totp,omitempty"`
+	// TOTPSchritt: zuletzt angenommener Zeitschritt, gegen Wiederholung.
+	TOTPSchritt int64 `json:"totpSchritt,omitempty"`
 }
 
 // SSO hält Einstellung und Sitzungsschlüssel einer App.
@@ -118,6 +123,10 @@ type SSO struct {
 	// Fehlversuche je Name und je Name+Adresse, für die Bremse.
 	fehlMu sync.Mutex
 	fehl   map[string][]time.Time
+
+	// TOTP-Geheimnisse in Einrichtung, je Konto, bis der erste Code stimmt.
+	totpMu  sync.Mutex
+	totpNeu map[string]totpEntwurf
 }
 
 const (
@@ -282,6 +291,8 @@ func (s *SSO) Wege(m *http.ServeMux, einstellen func(http.HandlerFunc) http.Hand
 	m.HandleFunc("GET /api/sso/status", s.status)
 	if s.Sperre {
 		m.HandleFunc("POST /sso/passwort", s.passwortAnmelden)
+		m.HandleFunc("POST /sso/code", s.codeAnmelden)
+		m.HandleFunc("POST /sso/konten/totp", einstellen(s.totpAendern))
 		m.HandleFunc("GET /sso/konten", einstellen(s.kontenSeite))
 		m.HandleFunc("POST /sso/konten", einstellen(s.kontoSpeichern))
 		m.HandleFunc("POST /sso/konten/loeschen", einstellen(s.kontoLoeschen))
@@ -880,7 +891,7 @@ button.knopf{cursor:pointer}
 table{width:100%;border-collapse:collapse;margin:0 0 16px}td{padding:6px 0;border-bottom:1px solid var(--border)}
 td:last-child{text-align:right}td form{margin:0}
 .klein{background:none;border:none;color:var(--fehler-text);cursor:pointer;font:inherit;padding:0}
-h2{font-size:14px;margin:18px 0 8px}.breit{width:460px}
+h2{font-size:14px;margin:18px 0 8px}.breit{width:460px}.qr{display:block;margin:10px auto;max-width:100%;height:auto}code{font:13px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
 a:not(.knopf){color:var(--link);text-decoration:underline;text-underline-offset:3px}`
 
 type ssoSeitenInhalt struct {

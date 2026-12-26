@@ -1,9 +1,9 @@
 // Eigene Konten mit Benutzername und Passwort, neben SSO.
 //
 // Gehört zum SSO-Baustein (sso.go) und ist wie er in allen eigenen Apps
-// derselbe, nur Standardbibliothek. Die Konten stehen in derselben JSON-Datei
-// wie die SSO-Einstellung, das Passwort als PBKDF2-HMAC-SHA256 mit eigenem
-// Salz je Konto.
+// derselbe. Die Konten stehen in derselben JSON-Datei wie die SSO-Einstellung,
+// das Passwort als Argon2id mit eigenem Salz je Konto (alte PBKDF2-Hashes
+// gelten weiter und werden beim Anmelden ersetzt). Optional mit TOTP (totp.go).
 //
 // Verwaltet werden sie unter /sso/konten, einer schlichten Seite im Stil der
 // Anmeldeseite. Solange es weder Konto noch SSO gibt, ist die App offen wie
@@ -16,6 +16,7 @@ import (
 	"crypto/subtle"
 	"encoding/base64"
 	"fmt"
+	"golang.org/x/crypto/argon2"
 	"log"
 	"net"
 	"net/http"
@@ -61,14 +62,50 @@ func ssoPBKDF2(passwort, salz []byte, runden int) []byte {
 	return t
 }
 
+// Argon2id nach OWASP: 19 MiB, 2 Durchläufe, 1 Faden, 32 Byte.
+const (
+	argonSpeicher = 19 * 1024
+	argonZeit     = 2
+	argonFaeden   = 1
+	argonLaenge   = 32
+)
+
+// PasswortHash: Argon2id im PHC-Format ($argon2id$v=19$m=…,t=…,p=…$Salz$Hash).
 func PasswortHash(passwort string) string {
 	salz := ssoZufallsBytes(16)
-	return fmt.Sprintf("pbkdf2-sha256$%d$%s$%s", ssoRunden,
-		base64.RawStdEncoding.EncodeToString(salz),
-		base64.RawStdEncoding.EncodeToString(ssoPBKDF2([]byte(passwort), salz, ssoRunden)))
+	h := argon2.IDKey([]byte(passwort), salz, argonZeit, argonSpeicher, argonFaeden, argonLaenge)
+	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s", argon2.Version, argonSpeicher, argonZeit, argonFaeden,
+		base64.RawStdEncoding.EncodeToString(salz), base64.RawStdEncoding.EncodeToString(h))
+}
+
+// PasswortVeraltet: Hash nicht mit den heutigen Werten, beim Anmelden neu bilden.
+func PasswortVeraltet(hash string) bool {
+	return !strings.HasPrefix(hash, fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$", argon2.Version, argonSpeicher, argonZeit, argonFaeden))
+}
+
+func argonPruefen(hash, passwort string) bool {
+	teile := strings.Split(hash, "$")
+	if len(teile) != 6 || teile[1] != "argon2id" || teile[2] != fmt.Sprintf("v=%d", argon2.Version) {
+		return false
+	}
+	var m, t uint32
+	var p uint8
+	if _, err := fmt.Sscanf(teile[3], "m=%d,t=%d,p=%d", &m, &t, &p); err != nil ||
+		m < 8 || m > 1<<20 || t < 1 || t > 20 || p < 1 || p > 16 {
+		return false
+	}
+	salz, err1 := base64.RawStdEncoding.DecodeString(teile[4])
+	soll, err2 := base64.RawStdEncoding.DecodeString(teile[5])
+	if err1 != nil || err2 != nil || len(soll) < 16 || len(soll) > 64 {
+		return false
+	}
+	return subtle.ConstantTimeCompare(argon2.IDKey([]byte(passwort), salz, t, m, p, uint32(len(soll))), soll) == 1
 }
 
 func PasswortPruefen(hash, passwort string) bool {
+	if strings.HasPrefix(hash, "$argon2id$") {
+		return argonPruefen(hash, passwort)
+	}
 	teile := strings.Split(hash, "$")
 	if len(teile) != 4 || teile[0] != "pbkdf2-sha256" {
 		return false
@@ -244,6 +281,28 @@ func (s *SSO) passwortAnmelden(w http.ResponseWriter, r *http.Request) {
 		abgelehnt(http.StatusUnauthorized, "Benutzername oder Passwort stimmt nicht.")
 		return
 	}
+	if PasswortVeraltet(k.Hash) {
+		neu := PasswortHash(passwort)
+		s.mu.Lock()
+		for i := range s.konten {
+			if s.konten[i].Name == name && s.konten[i].Hash == k.Hash {
+				s.konten[i].Hash = neu
+				if s.sichern() == nil {
+					k.Hash = neu
+				} else {
+					s.konten[i].Hash = k.Hash
+				}
+			}
+		}
+		s.mu.Unlock()
+	}
+	if k.TOTP != "" {
+		// Der Code zählt zur Bremse: erst nach ihm ist die Anmeldung gelungen.
+		s.Setzen(w, r, totpZwischenKeks, totpZwischen{Name: name, Stand: ssoStand(k.Hash), Ziel: ziel,
+			Bis: time.Now().Add(totpZwischenZeit).Unix()}, totpZwischenZeit)
+		s.codeSeite(w, http.StatusOK, "")
+		return
+	}
 	s.erfolg(name, adresse)
 	s.LokalAnmelden(w, r, k)
 	if ziel == "" {
@@ -308,6 +367,13 @@ func (s *SSO) kontenZeigen(w http.ResponseWriter, r *http.Request, meldung strin
 			if n == ich.Nutzer && strings.HasPrefix(ich.Kennung, "konto:") {
 				b.WriteString(` <span class="sub">(du)</span>`)
 			}
+			if k, _ := s.Konto(n); k.TOTP != "" {
+				b.WriteString(` <span class="sub">(TOTP)</span>`)
+				if !(n == ich.Nutzer && strings.HasPrefix(ich.Kennung, "konto:")) {
+					b.WriteString(`<form method="post" action="/sso/konten/totp"><input type="hidden" name="tun" value="zuruecksetzen"><input type="hidden" name="name" value="` +
+						ssoHTML(n) + `"><button class="klein" type="submit">TOTP entfernen</button></form>`)
+				}
+			}
 			b.WriteString(`</td><td><form method="post" action="/sso/konten/loeschen"><input type="hidden" name="name" value="` +
 				ssoHTML(n) + `"><button class="klein" type="submit">Löschen</button></form></td></tr>`)
 		}
@@ -317,8 +383,11 @@ func (s *SSO) kontenZeigen(w http.ResponseWriter, r *http.Request, meldung strin
 		`<label for="name">Benutzername</label><input id="name" name="name" autocomplete="off" autocapitalize="none" spellcheck="false" required pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,39}">` +
 		`<label for="passwort">Passwort, mindestens ` + strconv.Itoa(ssoMinPasswort) + ` Zeichen</label><input id="passwort" name="passwort" type="password" autocomplete="new-password" required minlength="` + strconv.Itoa(ssoMinPasswort) + `">` +
 		`<label for="wiederholung">Passwort wiederholen</label><input id="wiederholung" name="wiederholung" type="password" autocomplete="new-password" required>` +
-		`<button class="knopf" type="submit">Speichern</button></form>` +
-		`<p class="fuss"><a href="` + ssoHTML(s.Startseite) + `">Zurück zu ` + ssoHTML(s.App) + `</a></p>`)
+		`<button class="knopf" type="submit">Speichern</button></form>`)
+	if n, eigen := strings.CutPrefix(ich.Kennung, "konto:"); eigen {
+		b.WriteString(s.totpAbschnitt(n))
+	}
+	b.WriteString(`<p class="fuss"><a href="` + ssoHTML(s.Startseite) + `">Zurück zu ` + ssoHTML(s.App) + `</a></p>`)
 	s.seite(w, ssoSeitenInhalt{Unterzeile: "Konten mit Benutzername und Passwort", Meldung: meldung, Gut: gut, Roh: b.String(), Breit: true})
 }
 
@@ -374,6 +443,7 @@ func (s *SSO) kontoSpeichern(w http.ResponseWriter, r *http.Request) {
 	ersetzt := false
 	for i := range s.konten {
 		if s.konten[i].Name == name {
+			neu.TOTP, neu.TOTPSchritt = s.konten[i].TOTP, s.konten[i].TOTPSchritt
 			s.konten[i] = neu
 			ersetzt = true
 		}
