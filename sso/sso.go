@@ -99,6 +99,9 @@ type SSO struct {
 	datei    string
 	// Schalter aus der Umgebung, siehe oben.
 	notaus bool
+	// MaskeZuerst: Gibt es eigene Konten, zeigt die Anmeldeseite zuerst
+	// Benutzername und Passwort, SSO ist dann nur ein Knopf darunter.
+	MaskeZuerst bool
 	// Sperre: true = ohne Anmeldung kommt bei aktivem SSO niemand herein.
 	// Apps mit eigenen Konten setzen false und melden über Anmelden an.
 	Sperre bool
@@ -992,7 +995,7 @@ func (s *SSO) anmeldeSeite(w http.ResponseWriter, r *http.Request) {
 	// Sitzung, kommt man ohne Eingabe zurück. Die Maske für eigene Konten
 	// bleibt unter /sso/seite?lokal=1 erreichbar (und nach dem Abmelden).
 	q := r.URL.Query()
-	if s.An() && !q.Has("abgemeldet") && !q.Has("lokal") {
+	if s.An() && !(s.MaskeZuerst && s.hatKonten()) && !q.Has("abgemeldet") && !q.Has("lokal") {
 		start := "/sso/anmelden"
 		if ziel != "" {
 			start += "?ziel=" + url.QueryEscape(ziel)

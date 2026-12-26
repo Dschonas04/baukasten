@@ -2,6 +2,10 @@
 
 Versionen der Go-Bausteine. Die Rust-Crate hat eigene Tags (`rust-v*`).
 
+## 0.11.0 (2026-12-26)
+
+- sso: `MaskeZuerst`: mit eigenen Konten zeigt die Anmeldeseite zuerst die Maske, SSO als Knopf darunter
+
 ## 0.10.4 (2026-12-26)
 
 - sso: Zähler je Konto für Änderungen am zweiten Faktor, alte Sitzungen gelten auch nach dem Ausschalten nicht wieder
