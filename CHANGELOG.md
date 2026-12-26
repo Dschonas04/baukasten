@@ -2,6 +2,10 @@
 
 Versionen der Go-Bausteine. Die Rust-Crate hat eigene Tags (`rust-v*`).
 
+## 0.14.0 (2026-12-26)
+
+- web, sso: Labels sind normaler Text mit kleinem farbigen Zeichen statt bunter Blasen; Meldungen neutral mit Strich links; keine bunte Schrift mehr
+
 ## 0.13.0 (2026-12-26)
 
 - web: Designsystem mit Tokens für Abstände, Schrift, Höhen und Bewegung (docs/design), einheitliche Zustände für Knöpfe und Felder, neu: Reiter, Schalter, Ladeanzeige, Dialog, Erfolgsmeldung; Nebentext mit mehr Kontrast

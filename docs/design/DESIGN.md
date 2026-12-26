@@ -8,6 +8,8 @@ Vorschau neu bauen: `werkzeug/design-vorschau.sh`.
 
 - Ruhig und dicht: warmes Hellgrau, weiße Flächen mit dünnem Rand, keine Schatten auf Karten.
 - Schwarz ist der Akzent. Farbe zeigt nur Zustände (gut, Warnung, Fehler), nie Schmuck. Kein Blau, keine Verläufe.
+- Labels (`.pille`) sind normaler Text. Den Zustand zeigt nur ein kleines farbiges Quadrat davor: keine bunte Schrift, keine Fläche, kein Rahmen, keine Rundung um den Text. Ohne Zustand steht der Text allein.
+- Meldungen sind neutral mit einem farbigen Strich links. Auch „Löschen“ ist normaler Text, Rot füllt nur den Knopf im Bestätigungsdialog.
 - Pro Ansicht höchstens ein schwarzer Knopf (`.primaer`), alles andere mit Rand oder `.leise`.
 - Text erreicht überall mindestens 4,5:1 Kontrast.
 
@@ -17,7 +19,7 @@ Vorschau neu bauen: `werkzeug/design-vorschau.sh`.
 |---|---|
 | Abstände | `--a1` 4, `--a2` 8, `--a3` 12, `--a4` 16, `--a5` 20, `--a6` 24, `--a8` 32, `--a10` 40 |
 | Schrift | `--t-xs` 11, `--t-s` 12, `--t-m` 13, `--t-b` 14, `--t-l` 16, `--t-xl` 20, `--t-2xl` 24 |
-| Ecken | `--radius3` 4 (Marken), `--radius2` 6 (Knöpfe, Felder), `--radius` 8 (Flächen), `--rund` |
+| Ecken | `--radius3` 4 (Meldungen), `--radius2` 6 (Knöpfe, Felder), `--radius` 8 (Flächen), `--rund` |
 | Höhen | `--h-steuer` 32 für Knöpfe und Felder, `--h-klein` 26 |
 | Flächen | `--bg` Grund, `--flaeche` Karte, `--kopf` Leiste, `--hover` überfahren, `--auswahl` gewählt |
 | Bewegung | `--dauer` 120 ms, `--kurve`; bei „weniger Bewegung“ aus |

@@ -881,8 +881,8 @@ display:flex;justify-content:center;align-items:flex-start;padding:max(16px,14vh
 .karte{background:var(--flaeche);border:1px solid var(--border);border-radius:10px;padding:26px 28px;width:360px;max-width:100%}
 h1{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;margin:0 0 4px}h1 img{width:24px;height:24px}
 .sub{color:var(--muted);margin:0 0 16px}
-.meldung{border-radius:6px;padding:7px 10px;margin:0 0 12px;background:var(--fehler-bg);color:var(--fehler-text)}
-.meldung.ok{background:var(--ok-bg);color:var(--ok-text)}
+.meldung{border:1px solid var(--border);border-left:3px solid var(--fehler-text);border-radius:4px;padding:8px 12px;margin:0 0 12px}
+.meldung.ok{border-left-color:var(--ok-text)}
 .knopf{display:block;width:100%;min-height:34px;padding:6px 14px;margin-top:8px;font:inherit;font-weight:500;text-align:center;text-decoration:none;
 color:var(--accent-text);background:var(--accent);border:1px solid var(--accent);border-radius:6px}
 .knopf:hover{opacity:.85}.knopf:focus-visible{outline:2px solid var(--link);outline-offset:2px}
@@ -895,8 +895,8 @@ button.knopf{cursor:pointer}
 .knopf.zweit{background:transparent;color:var(--text);border-color:var(--border)}
 table{width:100%;border-collapse:collapse;margin:0 0 16px}td{padding:6px 0;border-bottom:1px solid var(--border)}
 td:last-child{text-align:right}td form{margin:0}
-.klein{background:none;border:none;color:var(--fehler-text);cursor:pointer;font:inherit;padding:0}
-h2{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin:0 0 12px}h3{font-size:13px;font-weight:600;margin:16px 0 8px}.breit{width:560px}.abschnitt{border-top:1px solid var(--border);padding-top:18px;margin-top:20px}.abschnitt.erst{border-top:none;padding-top:4px;margin-top:8px}.reihe{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media (max-width:520px){.reihe{grid-template-columns:1fr}}.hinweis{font-size:12px;color:var(--muted);margin:-6px 0 12px}.hinweis.nach{margin:12px 0 0}.knopf.schmal{display:inline-block;width:auto;padding:6px 16px}.marke{display:inline-block;font-size:12px;font-weight:500;line-height:18px;padding:0 8px;border-radius:9px;background:var(--bg);color:var(--muted);border:1px solid var(--border)}.marke.an{background:var(--ok-bg);color:var(--ok-text);border-color:transparent}th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:0 0 6px;border-bottom:1px solid var(--border)}th:last-child{text-align:right}.aktionen{display:flex;gap:14px;justify-content:flex-end}.klein.leise{color:var(--muted)}.klein:hover{text-decoration:underline}.qr-feld{display:flex;justify-content:center;margin:6px 0 10px}.qr{display:block;max-width:100%;height:auto;border-radius:6px;border:1px solid var(--border)}code{font:13px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.klein{background:none;border:none;color:var(--text);cursor:pointer;font:inherit;padding:0}
+h2{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin:0 0 12px}h3{font-size:13px;font-weight:600;margin:16px 0 8px}.breit{width:560px}.abschnitt{border-top:1px solid var(--border);padding-top:18px;margin-top:20px}.abschnitt.erst{border-top:none;padding-top:4px;margin-top:8px}.reihe{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media (max-width:520px){.reihe{grid-template-columns:1fr}}.hinweis{font-size:12px;color:var(--muted);margin:-6px 0 12px}.hinweis.nach{margin:12px 0 0}.knopf.schmal{display:inline-block;width:auto;padding:6px 16px}.marke{display:inline-flex;align-items:center;gap:6px;font-weight:400}.marke.an::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--ok-text)}th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:0 0 6px;border-bottom:1px solid var(--border)}th:last-child{text-align:right}.aktionen{display:flex;gap:14px;justify-content:flex-end}.klein.leise{color:var(--muted)}.klein:hover{text-decoration:underline}.qr-feld{display:flex;justify-content:center;margin:6px 0 10px}.qr{display:block;max-width:100%;height:auto;border-radius:6px;border:1px solid var(--border)}code{font:13px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
 a:not(.knopf){color:var(--link);text-decoration:underline;text-underline-offset:3px}`
 
 type ssoSeitenInhalt struct {

@@ -165,7 +165,7 @@ a.zahl:focus-visible { outline: 2px solid var(--akzent); outline-offset: -2px; }
 .zahl strong { display: block; font-size: var(--t-xl); font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .zahl span { color: var(--muted); font-size: var(--t-s); }
 .zahl.aktiv { box-shadow: inset 0 3px var(--akzent); }
-.zahl.schlecht strong { color: var(--schlecht); }
+.zahl.schlecht { box-shadow: inset 3px 0 var(--schlecht); }
 
 /* Felder und Knöpfe */
 input, select, textarea, button, .knopf { font: inherit; color: inherit; }
@@ -201,8 +201,7 @@ button.klein, .knopf.klein { min-height: var(--h-klein); padding: 2px 10px; font
 .primaer:active { background: color-mix(in srgb, var(--akzent) 72%, var(--bg)); }
 .leise { background: transparent; border-color: transparent; }
 .leise:hover { background: var(--hover); border-color: transparent; }
-.gefahr { color: var(--schlecht); }
-.gefahr:hover { border-color: color-mix(in srgb, var(--schlecht) 45%, transparent); background: color-mix(in srgb, var(--schlecht) 8%, var(--flaeche)); }
+.gefahr:hover { border-color: var(--schlecht); }
 .gefahr.voll { background: var(--schlecht); color: var(--flaeche); border-color: var(--schlecht); }
 .gefahr.voll:hover { background: color-mix(in srgb, var(--schlecht) 86%, var(--text)); border-color: transparent; }
 .knopfgruppe { display: flex; gap: var(--a2); flex-wrap: wrap; align-items: center; }
@@ -249,19 +248,20 @@ tr.zeile:hover td { background: var(--hover); }
 td a:hover { text-decoration: underline; }
 
 /* Marken und Meldungen */
-.pille {
-  display: inline-flex; align-items: center; gap: var(--a1); padding: 0 8px; line-height: 20px; border: 1px solid var(--rand); border-radius: var(--rund);
-  font-size: var(--t-s); font-weight: 500; white-space: nowrap; color: var(--text);
+/* Label: normaler Text, der Zustand ist nur ein kleines Zeichen davor.
+   Keine bunte Schrift, keine Fläche, kein Rahmen um den Text. */
+.pille { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-m); white-space: nowrap; color: var(--text); }
+.pille + .pille { margin-left: var(--a3); }
+.pille:is(.gut, .warn, .schlecht, .info)::before { content: ""; width: 8px; height: 8px; border-radius: 2px; flex: none; background: var(--zeichen); }
+.gut { --zeichen: var(--gut); } .warn { --zeichen: var(--warn); } .schlecht { --zeichen: var(--schlecht); } .info { --zeichen: var(--muted); }
+a.pille:hover { text-decoration: underline; }
+/* Meldungen: neutrale Fläche, links ein Strich in der Farbe des Zustands */
+.hinweis, .fehler, .erfolg {
+  padding: var(--a3) var(--a4); margin-bottom: var(--a4); color: var(--text); background: var(--flaeche);
+  border: 1px solid var(--rand); border-left: 3px solid var(--rand2); border-radius: var(--radius3);
 }
-a.pille:hover { text-decoration: none; background: var(--hover); }
-.pille.gut { color: var(--gut); background: color-mix(in srgb, var(--gut) 12%, transparent); border-color: transparent; }
-.pille.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); border-color: transparent; }
-.pille.schlecht { color: var(--schlecht); background: color-mix(in srgb, var(--schlecht) 12%, transparent); border-color: transparent; }
-.pille.info { color: var(--info); background: color-mix(in srgb, var(--info) 12%, transparent); border-color: transparent; }
-.hinweis, .fehler, .erfolg { padding: var(--a3) var(--a4); border-radius: var(--radius2); margin-bottom: var(--a4); }
-.hinweis { color: var(--text); background: var(--flaeche2); border: 1px solid var(--rand); }
-.fehler { color: var(--schlecht); background: color-mix(in srgb, var(--schlecht) 10%, var(--flaeche)); border: 1px solid color-mix(in srgb, var(--schlecht) 28%, transparent); }
-.erfolg { color: var(--gut); background: color-mix(in srgb, var(--gut) 10%, var(--flaeche)); border: 1px solid color-mix(in srgb, var(--gut) 28%, transparent); }
+.fehler { border-left-color: var(--schlecht); }
+.erfolg { border-left-color: var(--gut); }
 .leer { padding: var(--a8) var(--a6); color: var(--muted); border: 1px dashed var(--rand2); border-radius: var(--radius); background: var(--flaeche2); text-align: center; }
 .leer a:not(.knopf) { text-decoration: underline; }
 .leer strong { display: block; color: var(--text); font-size: var(--t-l); margin-bottom: var(--a1); }
