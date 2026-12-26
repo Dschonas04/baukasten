@@ -249,15 +249,24 @@ func (s *SSO) versuch(name, adresse string) (erlaubt bool, gelungen func()) {
 	return true, func() {
 		s.fehlMu.Lock()
 		defer s.fehlMu.Unlock()
-		delete(s.fehl, "a|"+name+"|"+adresse)
-		liste := s.fehl["n|"+name]
-		for i := len(liste) - 1; i >= 0; i-- {
-			if liste[i].Equal(jetzt) {
-				s.fehl["n|"+name] = append(liste[:i:i], liste[i+1:]...)
-				break
+		for _, sch := range []string{"n|" + name, "a|" + name + "|" + adresse} {
+			liste := s.fehl[sch]
+			for i := len(liste) - 1; i >= 0; i-- {
+				if liste[i].Equal(jetzt) {
+					s.fehl[sch] = append(liste[:i:i], liste[i+1:]...)
+					break
+				}
 			}
 		}
 	}
+}
+
+// angemeldet: Erst die ganz gelungene Anmeldung löscht die Fehlversuche
+// dieser Adresse, ein richtiges Passwort vor dem Code noch nicht.
+func (s *SSO) angemeldet(name, adresse string) {
+	s.fehlMu.Lock()
+	defer s.fehlMu.Unlock()
+	delete(s.fehl, "a|"+name+"|"+adresse)
 }
 
 // gleicheHerkunft: Formulare dieser Seiten nimmt die App nur von sich selbst an.
@@ -348,6 +357,7 @@ func (s *SSO) passwortAnmelden(w http.ResponseWriter, r *http.Request) {
 		s.codeSeite(w, http.StatusOK, "")
 		return
 	}
+	s.angemeldet(name, adresse)
 	s.LokalAnmelden(w, r, k)
 	if ziel == "" {
 		ziel = s.Startseite

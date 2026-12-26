@@ -166,6 +166,7 @@ func (s *SSO) codeAnmelden(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	gelungen()
+	s.angemeldet(z.Name, adresse)
 	ssoLoeschen(w, r, s.keksName(totpZwischenKeks))
 	s.LokalAnmelden(w, r, k)
 	ziel := z.Ziel

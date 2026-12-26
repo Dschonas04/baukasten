@@ -2,6 +2,10 @@
 
 Versionen der Go-Bausteine. Die Rust-Crate hat eigene Tags (`rust-v*`).
 
+## 0.10.3 (2026-12-26)
+
+- sso: Ein richtiges Passwort löscht die Fehlversuche beim Code nicht mehr, erst die ganze Anmeldung
+
 ## 0.10.2 (2026-12-26)
 
 - sso: TOTP ein- oder ausschalten beendet die anderen Sitzungen des Kontos

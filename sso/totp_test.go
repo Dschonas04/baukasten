@@ -112,3 +112,29 @@ func TestAnmeldungMitTOTP(t *testing.T) {
 		t.Fatal("TOTP nach Passwortwechsel weg")
 	}
 }
+
+func TestTOTPBremseNachPasswort(t *testing.T) {
+	s := NeuesSSO("Test", filepath.Join(t.TempDir(), "sso.json"), "TEST_SSO_AUS")
+	adresse := "192.0.2.1"
+	for i := 0; i < ssoFehlJeAdresse-1; i++ {
+		ok, _ := s.versuch("jonas", adresse) // falsche Codes
+		if !ok {
+			t.Fatal("zu früh gebremst")
+		}
+	}
+	ok, gelungen := s.versuch("jonas", adresse) // richtiges Passwort
+	if !ok {
+		t.Fatal("Passwort gebremst")
+	}
+	gelungen()
+	if ok, _ := s.versuch("jonas", adresse); !ok {
+		t.Fatal("fünfter Versuch muss noch gehen")
+	}
+	if ok, _ := s.versuch("jonas", adresse); ok {
+		t.Fatal("richtiges Passwort darf die Codefehler nicht löschen")
+	}
+	s.angemeldet("jonas", adresse)
+	if ok, _ := s.versuch("jonas", adresse); !ok {
+		t.Fatal("nach ganzer Anmeldung wieder frei")
+	}
+}
