@@ -2,6 +2,10 @@
 
 Versionen der Go-Bausteine. Die Rust-Crate hat eigene Tags (`rust-v*`).
 
+## 0.12.0 (2026-12-26)
+
+- sso: Kontenseite neu gegliedert: „Dein Konto“ (Passwort, zweiter Faktor), Tabelle aller Konten mit Status, „Neues Konto“; Passwortfelder nebeneinander, Hinweise unter den Feldern
+
 ## 0.11.0 (2026-12-26)
 
 - sso: `MaskeZuerst`: mit eigenen Konten zeigt die Anmeldeseite zuerst die Maske, SSO als Knopf darunter

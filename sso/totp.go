@@ -185,12 +185,12 @@ func (s *SSO) totpAbschnitt(name string) string {
 		return ""
 	}
 	var b strings.Builder
-	b.WriteString(`<h2>Zweiter Faktor (TOTP)</h2>`)
+	b.WriteString(`<h3>Zweiter Faktor (TOTP)</h3>`)
 	if k.TOTP != "" {
-		b.WriteString(`<p class="sub">Eingeschaltet. Zum Ausschalten den aktuellen Code eingeben.</p>` +
+		b.WriteString(`<p class="sub"><span class="marke an">an</span> Zum Ausschalten den aktuellen Code aus der App eingeben.</p>` +
 			`<form method="post" action="/sso/konten/totp"><input type="hidden" name="tun" value="aus">` +
 			`<label for="totp-aus">Bestätigungscode</label><input id="totp-aus" name="code" inputmode="numeric" autocomplete="one-time-code" required>` +
-			`<button class="knopf zweit" type="submit">Ausschalten</button></form>`)
+			`<button class="knopf zweit schmal" type="submit">Ausschalten</button></form>`)
 		return b.String()
 	}
 	s.totpMu.Lock()
@@ -198,15 +198,15 @@ func (s *SSO) totpAbschnitt(name string) string {
 	s.totpMu.Unlock()
 	if !da || time.Now().After(e.bis) {
 		b.WriteString(`<p class="sub">Aus. Mit einer Authenticator-App (z. B. Aegis, 2FAS, Google oder Microsoft Authenticator) fragt die Anmeldung nach dem Passwort noch einen Code ab.</p>` +
-			`<form method="post" action="/sso/konten/totp"><input type="hidden" name="tun" value="neu"><button class="knopf zweit" type="submit">Einrichten</button></form>`)
+			`<form method="post" action="/sso/konten/totp"><input type="hidden" name="tun" value="neu"><button class="knopf zweit schmal" type="submit">Einrichten</button></form>`)
 		return b.String()
 	}
 	link := totpLink(s.App, name, e.geheimnis)
 	b.WriteString(`<p class="sub">QR-Code mit der App scannen oder den Schlüssel eintippen, dann den angezeigten Code bestätigen.</p>` +
-		totpQR(link) + `<p class="sub">Schlüssel: <code>` + ssoHTML(strings.TrimSpace(totpGruppen(e.geheimnis))) + `</code></p>` +
+		`<div class="qr-feld">` + totpQR(link) + `</div><p class="sub">Schlüssel zum Eintippen: <code>` + ssoHTML(strings.TrimSpace(totpGruppen(e.geheimnis))) + `</code></p>` +
 		`<form method="post" action="/sso/konten/totp"><input type="hidden" name="tun" value="an">` +
 		`<label for="totp-an">Bestätigungscode</label><input id="totp-an" name="code" inputmode="numeric" autocomplete="one-time-code" required autofocus>` +
-		`<button class="knopf" type="submit">Einschalten</button></form>`)
+		`<button class="knopf schmal" type="submit">Einschalten</button></form>`)
 	return b.String()
 }
 

@@ -404,45 +404,74 @@ func (s *SSO) kontenSeite(w http.ResponseWriter, r *http.Request) {
 
 func (s *SSO) kontenZeigen(w http.ResponseWriter, r *http.Request, meldung string, gut bool) {
 	s.mu.RLock()
-	namen := make([]string, 0, len(s.konten))
-	for _, k := range s.konten {
-		namen = append(namen, k.Name)
-	}
+	konten := append([]Konto(nil), s.konten...)
 	s.mu.RUnlock()
 	ich, _ := s.Wer(r)
+	eigenerName, eigen := strings.CutPrefix(ich.Kennung, "konto:")
+	minimum := strconv.Itoa(ssoMinPasswort)
+	passwortFelder := func(id string) string {
+		return `<div class="reihe"><div><label for="` + id + `-pw">Passwort</label><input id="` + id + `-pw" name="passwort" type="password" autocomplete="new-password" required minlength="` + minimum + `"></div>` +
+			`<div><label for="` + id + `-wh">Wiederholen</label><input id="` + id + `-wh" name="wiederholung" type="password" autocomplete="new-password" required></div></div>` +
+			`<p class="hinweis">Mindestens ` + minimum + ` Zeichen.</p>`
+	}
 
 	var b strings.Builder
-	if len(namen) == 0 {
+	// 1. Das eigene Konto: Passwort und zweiter Faktor.
+	switch {
+	case eigen:
+		b.WriteString(`<section class="abschnitt erst"><h2>Dein Konto <span class="marke">` + ssoHTML(eigenerName) + `</span></h2>`)
+		b.WriteString(`<h3>Passwort ändern</h3><form method="post" action="/sso/konten"><input type="hidden" name="name" value="` + ssoHTML(eigenerName) + `">` +
+			passwortFelder("eigen") + `<button class="knopf schmal" type="submit">Passwort speichern</button></form>`)
+		b.WriteString(s.totpAbschnitt(eigenerName))
+		b.WriteString(`</section>`)
+	case ich.Kennung != "":
+		b.WriteString(`<section class="abschnitt erst"><h2>Dein Konto</h2><p class="sub">Angemeldet über SSO als ` + ssoHTML(ich.Name) +
+			`. Passwort und zweiter Faktor gelten nur für eigene Konten dieser App.</p></section>`)
+	}
+
+	// 2. Alle Konten.
+	klasse := "abschnitt"
+	if ich.Kennung == "" {
+		klasse += " erst"
+	}
+	b.WriteString(`<section class="` + klasse + `"><h2>Konten</h2>`)
+	if len(konten) == 0 {
 		b.WriteString(`<p class="sub">Noch kein Konto. Bis es eins gibt oder SSO an ist, kommt nur hinein, wer den Einrichtungscode hat. Das erste Konto schaltet die Anmeldung ein und meldet dich gleich damit an.</p>`)
 	} else {
-		b.WriteString(`<table>`)
-		for _, n := range namen {
-			b.WriteString(`<tr><td>` + ssoHTML(n))
-			if n == ich.Nutzer && strings.HasPrefix(ich.Kennung, "konto:") {
+		b.WriteString(`<table><thead><tr><th>Benutzername</th><th>Zweiter Faktor</th><th></th></tr></thead><tbody>`)
+		for _, k := range konten {
+			du := eigen && k.Name == eigenerName
+			b.WriteString(`<tr><td>` + ssoHTML(k.Name))
+			if du {
 				b.WriteString(` <span class="sub">(du)</span>`)
 			}
-			if k, _ := s.Konto(n); k.TOTP != "" {
-				b.WriteString(` <span class="sub">(TOTP)</span>`)
-				if !(n == ich.Nutzer && strings.HasPrefix(ich.Kennung, "konto:")) {
-					b.WriteString(`<form method="post" action="/sso/konten/totp"><input type="hidden" name="tun" value="zuruecksetzen"><input type="hidden" name="name" value="` +
-						ssoHTML(n) + `"><button class="klein" type="submit">TOTP entfernen</button></form>`)
-				}
+			b.WriteString(`</td><td>`)
+			if k.TOTP != "" {
+				b.WriteString(`<span class="marke an">an</span>`)
+			} else {
+				b.WriteString(`<span class="marke">aus</span>`)
 			}
-			b.WriteString(`</td><td><form method="post" action="/sso/konten/loeschen"><input type="hidden" name="name" value="` +
-				ssoHTML(n) + `"><button class="klein" type="submit">Löschen</button></form></td></tr>`)
+			b.WriteString(`</td><td><div class="aktionen">`)
+			if k.TOTP != "" && !du {
+				b.WriteString(`<form method="post" action="/sso/konten/totp"><input type="hidden" name="tun" value="zuruecksetzen"><input type="hidden" name="name" value="` +
+					ssoHTML(k.Name) + `"><button class="klein leise" type="submit">TOTP entfernen</button></form>`)
+			}
+			b.WriteString(`<form method="post" action="/sso/konten/loeschen"><input type="hidden" name="name" value="` +
+				ssoHTML(k.Name) + `"><button class="klein" type="submit">Löschen</button></form></div></td></tr>`)
 		}
-		b.WriteString(`</table>`)
+		b.WriteString(`</tbody></table>`)
 	}
-	b.WriteString(`<h2>Konto anlegen oder Passwort ändern</h2><form method="post" action="/sso/konten">` +
-		`<label for="name">Benutzername</label><input id="name" name="name" autocomplete="off" autocapitalize="none" spellcheck="false" required pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,39}">` +
-		`<label for="passwort">Passwort, mindestens ` + strconv.Itoa(ssoMinPasswort) + ` Zeichen</label><input id="passwort" name="passwort" type="password" autocomplete="new-password" required minlength="` + strconv.Itoa(ssoMinPasswort) + `">` +
-		`<label for="wiederholung">Passwort wiederholen</label><input id="wiederholung" name="wiederholung" type="password" autocomplete="new-password" required>` +
-		`<button class="knopf" type="submit">Speichern</button></form>`)
-	if n, eigen := strings.CutPrefix(ich.Kennung, "konto:"); eigen {
-		b.WriteString(s.totpAbschnitt(n))
-	}
+	b.WriteString(`</section>`)
+
+	// 3. Neues Konto.
+	b.WriteString(`<section class="abschnitt"><h2>Neues Konto</h2><form method="post" action="/sso/konten">` +
+		`<label for="neu-name">Benutzername</label><input id="neu-name" name="name" autocomplete="off" autocapitalize="none" spellcheck="false" required pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,39}">` +
+		`<p class="hinweis">Kleinbuchstaben, Ziffern, Punkt, Strich und Unterstrich, höchstens 40 Zeichen. Gibt es den Namen schon, bekommt das Konto dieses Passwort.</p>` +
+		passwortFelder("neu") + `<button class="knopf schmal" type="submit">Konto anlegen</button></form>` +
+		`<p class="hinweis nach">Den zweiten Faktor richtet jedes Konto nach der ersten Anmeldung selbst hier ein.</p></section>`)
+
 	b.WriteString(`<p class="fuss"><a href="` + ssoHTML(s.Startseite) + `">Zurück zu ` + ssoHTML(s.App) + `</a></p>`)
-	s.seite(w, ssoSeitenInhalt{Unterzeile: "Konten mit Benutzername und Passwort", Meldung: meldung, Gut: gut, Roh: b.String(), Breit: true})
+	s.seite(w, ssoSeitenInhalt{Unterzeile: "Konten und Anmeldung", Meldung: meldung, Gut: gut, Roh: b.String(), Breit: true})
 }
 
 // kontoSpeichern: POST /sso/konten legt an oder setzt ein neues Passwort.
