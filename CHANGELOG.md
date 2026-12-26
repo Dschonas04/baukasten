@@ -2,6 +2,10 @@
 
 Versionen der Go-Bausteine. Die Rust-Crate hat eigene Tags (`rust-v*`).
 
+## 0.14.1 (2026-12-26)
+
+- web: Kennzahlen auf dem Telefon ohne leeres Feld, Feldreihen ohne doppelten Abstand, Dialogtitel im Formular ohne Leerraum oben
+
 ## 0.14.0 (2026-12-26)
 
 - web, sso: Labels sind normaler Text mit kleinem farbigen Zeichen statt bunter Blasen; Meldungen neutral mit Strich links; keine bunte Schrift mehr

@@ -185,7 +185,7 @@ textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
 textarea.code, .code { font-family: var(--mono); font-size: var(--t-m); }
 label { display: block; font-size: var(--t-m); color: var(--muted); margin: var(--a3) 0 var(--a1); }
 .feld-hilfe { font-size: var(--t-s); color: var(--muted); margin: var(--a1) 0 0; }
-.feld-reihe { display: grid; gap: var(--a3); grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
+.feld-reihe { display: grid; gap: 0 var(--a3); grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
 button, .knopf {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--h-steuer); padding: 4px 14px;
   border: 1px solid var(--rand2); border-radius: var(--radius2); background: var(--flaeche); color: var(--text);
@@ -231,7 +231,7 @@ form.inline { display: inline; }
 dialog.dialog { border: 1px solid var(--rand); border-radius: var(--radius); padding: var(--a6); width: min(480px, calc(100vw - 32px));
   background: var(--flaeche); color: var(--text); box-shadow: var(--schatten2); }
 dialog.dialog::backdrop { background: rgb(15 15 15 / .35); }
-dialog.dialog h2:first-child { margin-top: 0; }
+dialog.dialog h2:first-child, dialog.dialog form > h2:first-child { margin-top: 0; }
 dialog.dialog .knopfgruppe { justify-content: flex-end; margin-top: var(--a5); }
 
 /* Tabellen */
@@ -298,6 +298,8 @@ dl.eigenschaften dd { margin: 0; overflow-wrap: anywhere; }
   .filter > * { flex: 1 1 140px; min-width: 0; }
   .filter input[type=search] { flex-basis: 100%; }
   main table { display: block; overflow-x: auto; }
+  .zahlen { grid-template-columns: 1fr 1fr; }
+  .zahlen > .zahl:last-child:nth-child(odd) { grid-column: 1 / -1; }
   th, td { padding: 8px 10px; }
   th.weg, td.weg { display: none; }
   input[type=text], input[type=url], input[type=email], input[type=search], input[type=password],
